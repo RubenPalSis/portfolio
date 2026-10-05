@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rubén Palacio — Portfolio</title>
+  <meta name="description" content="Portfolio profesional de Rubén Palacio — Programador Junior en Zierzoware. Desarrollo web, apps multiplataforma e IA aplicada.">
+  <meta name="theme-color" content="#0b1020">
+
+  <link rel="icon" type="image/png" href="../img/Perfil.png">
+  <link rel="apple-touch-icon" href="../img/Perfil.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <a class="skip-link" href="#inicio">Saltar al contenido</a>
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="nav" id="nav">
+    <div class="wrap nav-inner">
+      <a href="#inicio" class="brand" aria-label="Inicio">
+        <span class="brand-dot"></span>
+        <span class="brand-text">Rubén Palacio</span>
+      </a>
+
+      <nav class="nav-links" id="nav-links" aria-label="Secciones">
+        <a href="#sobre-mi">Sobre mí</a>
+        <a href="#experiencia">Experiencia</a>
+        <a href="#formacion">Formación</a>
+        <a href="#habilidades">Habilidades</a>
+        <a href="#logros">Logros</a>
+        <a href="#proyectos">Proyectos</a>
+        <a href="#contacto" class="nav-cta">Contacto</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn theme-toggle" id="theme-toggle" aria-label="Cambiar tema claro/oscuro">
+          <i class="fas fa-moon"></i>
+        </button>
+        <button class="icon-btn menu-btn" id="menu-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-links">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="inicio">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="status-dot"></span> Programador Junior · Zierzoware</span>
+          <h1>Construyo software <em>útil</em>, escalable y con buen diseño.</h1>
+          <p class="lead">
+            Soy Rubén Palacio, graduado en Desarrollo de Aplicaciones Multiplataforma y medalla de bronce
+            en AragonSkills 2025. Trabajo con Java, C#, JavaScript, Node.js, Flutter y bases de datos SQL,
+            y aplico herramientas de IA en el día a día del desarrollo.
+          </p>
+          <div class="hero-actions">
+            <a href="#proyectos" class="btn btn-primary"><i class="fas fa-layer-group"></i> Ver proyectos</a>
+            <a href="../CV_Ruben_Palacio.pdf" class="btn btn-ghost" download><i class="fas fa-download"></i> Descargar CV</a>
+          </div>
+          <ul class="hero-meta">
+            <li><i class="fas fa-location-dot"></i> Zaragoza, España</li>
+            <li><i class="fas fa-car"></i> Carnet B y vehículo propio</li>
+            <li><i class="fas fa-bolt"></i> Disponibilidad inmediata</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual">
+          <div class="portrait">
+            <img src="../img/Perfil.png" alt="Fotografía de Rubén Palacio" width="320" height="320">
+          </div>
+          <div class="hero-stats">
+            <div class="stat">
+              <strong data-counter="5">0</strong>
+              <span>Proyectos publicados</span>
+            </div>
+            <div class="stat">
+              <strong data-counter="3">0</strong>
+              <span>Años programando</span>
+            </div>
+            <div class="stat">
+              <strong data-counter="5">0</strong>
+              <span>Certificaciones</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SOBRE MI ===== -->
+    <section id="sobre-mi" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="section-index">01</span>
+          <h2>Sobre mí</h2>
+        </div>
+        <div class="about-grid">
+          <div class="about-text">
+            <p>
+              Graduado en <strong>Desarrollo de Aplicaciones Multiplataforma (DAM)</strong> y actualmente
+              <strong>Programador Junior en Zierzoware</strong>, donde me centro en soluciones web, desarrollo
+              front-end y la aplicación práctica de tecnologías con Inteligencia Artificial.
+            </p>
+            <p>
+              En 2025 obtuve la <strong>medalla de bronce en AragonSkills</strong> en la modalidad de Desarrollo Web.
+              Fuera del código, entreno equipos de baloncesto desde 2023, algo que me ha enseñado liderazgo,
+              comunicación y a sacar lo mejor de un equipo bajo presión.
+            </p>
+          </div>
+          <div class="about-cards">
+            <div class="chip-card">
+              <i class="fas fa-code"></i>
+              <div>
+                <h3>Front-end y web</h3>
+                <p>HTML, CSS, JavaScript, Node.js, CMS y accesibilidad.</p>
+              </div>
+            </div>
+            <div class="chip-card">
+              <i class="fas fa-mobile-screen"></i>
+              <div>
+                <h3>Apps multiplataforma</h3>
+                <p>Android nativo con Java y Flutter/Dart para iOS, Android y PWA.</p>
+              </div>
+            </div>
+            <div class="chip-card">
+              <i class="fas fa-robot"></i>
+              <div>
+                <h3>Desarrollo con IA</h3>
+                <p>Herramientas y flujos asistidos por IA para acelerar entregas.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== EXPERIENCIA ===== -->
+    <section id="experiencia" class="section section-alt">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="section-index">02</span>
+          <h2>Experiencia</h2>
+        </div>
+
+        <ol class="timeline">
+          <li class="tl-item reveal">
+            <div class="tl-marker current" aria-hidden="true"></div>
+            <div class="tl-card">
+              <div class="tl-head">
+                <div>
+                  <h3>Zierzoware</h3>
+                  <span class="tl-role">Programador Junior</span>
+                </div>
+                <span class="pill pill-accent">Jun 2026 – Actualidad</span>
+              </div>
+              <ul>
+                <li>Desarrollo front-end y soluciones web.</li>
+                <li>Gestión de bases de datos relacionales con MySQL y phpMyAdmin.</li>
+                <li>Desarrollo impulsado por IA y uso de herramientas avanzadas.</li>
+                <li>Control de versiones con Git y trabajo en equipo.</li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="tl-item reveal">
+            <div class="tl-marker" aria-hidden="true"></div>
+            <div class="tl-card">
+              <div class="tl-head">
+                <div>
+                  <h3>EvelB</h3>
+                  <span class="tl-role">Desarrollador Full-Stack Junior</span>
+                </div>
+                <span class="pill">Oct 2025 – Ene 2026</span>
+              </div>
+              <ul>
+                <li>Mantenimiento y desarrollo de aplicaciones y sitios web.</li>
+                <li>Gestión de contenidos mediante CMS (WordPress y Drupal).</li>
+                <li>Optimización y refactorización de código.</li>
+                <li>Formularios, componentes interactivos e interfaces responsive y accesibles.</li>
+                <li>Colaboración en apps móviles para iOS y Android.</li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="tl-item reveal">
+            <div class="tl-marker" aria-hidden="true"></div>
+            <div class="tl-card">
+              <div class="tl-head">
+                <div>
+                  <h3>Técnicas Radiofísicas S.L.U</h3>
+                  <span class="tl-role">Desarrollador de Aplicaciones (Prácticas)</span>
+                </div>
+                <span class="pill">Mar 2025 – Jun 2025</span>
+              </div>
+              <ul>
+                <li>Desarrollo de aplicaciones internas en Java.</li>
+                <li>Consultas y administración de registros con bases de datos SQL.</li>
+                <li>Herramientas web con HTML, CSS, JavaScript y Node.js.</li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="tl-item reveal">
+            <div class="tl-marker current" aria-hidden="true"></div>
+            <div class="tl-card">
+              <div class="tl-head">
+                <div>
+                  <h3>F.A.B. — Federación Aragonesa de Baloncesto</h3>
+                  <span class="tl-role">Entrenador de Baloncesto</span>
+                </div>
+                <span class="pill pill-accent">Ago 2023 – Actualidad</span>
+              </div>
+              <ul>
+                <li>Gestión y dirección de equipos deportivos.</li>
+                <li>Liderazgo, comunicación y resolución de problemas.</li>
+                <li><strong>Clubs:</strong> Casademont Zaragoza Cantera y Dominicos.</li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="tl-item reveal">
+            <div class="tl-marker" aria-hidden="true"></div>
+            <div class="tl-card">
+              <div class="tl-head">
+                <div>
+                  <h3>Asseco Spain</h3>
+                  <span class="tl-role">Técnico de Soporte Informático (Prácticas)</span>
+                </div>
+                <span class="pill">Mar 2023 – Jun 2023</span>
+              </div>
+              <ul>
+                <li>Gestión de incidencias técnicas.</li>
+                <li>Administración de dispositivos iOS mediante MDM.</li>
+                <li>Instalación y verificación de sistemas informáticos.</li>
+              </ul>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== FORMACIÓN & CERTIFICACIONES ===== -->
+    <section id="formacion" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="section-index">03</span>
+          <h2>Formación y certificaciones</h2>
+        </div>
+
+        <div class="edu-grid">
+          <article class="edu-card reveal">
+            <div class="edu-icon"><i class="fas fa-laptop-code"></i></div>
+            <h3>Grado Superior — Desarrollo de Aplicaciones Multiplataforma</h3>
+            <p>La Salle Santo Ángel, Zaragoza</p>
+            <span class="pill">2023 – 2025</span>
+          </article>
+          <article class="edu-card reveal">
+            <div class="edu-icon"><i class="fas fa-network-wired"></i></div>
+            <h3>Grado Medio — Sistemas Microinformáticos y Redes</h3>
+            <p>Salesianos Ntra. Sra. del Pilar, Zaragoza</p>
+            <span class="pill">2021 – 2023</span>
+          </article>
+          <article class="edu-card reveal">
+            <div class="edu-icon"><i class="fas fa-basketball"></i></div>
+            <h3>Curso Entrenador Nivel 1</h3>
+            <p>Federación Aragonesa de Baloncesto</p>
+            <span class="pill">2023</span>
+          </article>
+        </div>
+
+        <h3 class="subhead">Cursos y certificaciones</h3>
+        <div class="cert-grid">
+
+          <a class="cert-card reveal is-new" href="../img/Excel_Piquer.pdf" target="_blank" rel="noopener noreferrer">
+            <span class="cert-badge">Nuevo</span>
+            <div class="cert-icon"><i class="fas fa-file-excel"></i></div>
+            <div class="cert-body">
+              <h4>Excel Avanzado</h4>
+              <p>PIQUER Enseñanza y Formación · Grupo Piquer</p>
+              <ul class="cert-meta">
+                <li><i class="fas fa-clock"></i> 100 h presenciales</li>
+                <li><i class="fas fa-calendar"></i> Sep – Oct 2025</li>
+              </ul>
+            </div>
+            <span class="cert-open"><i class="fas fa-arrow-up-right-from-square"></i></span>
+          </a>
+
+          <a class="cert-card reveal" href="../img/PR_Ciberseguridad.pdf" target="_blank" rel="noopener noreferrer">
+            <div class="cert-icon"><i class="fas fa-shield-halved"></i></div>
+            <div class="cert-body">
+              <h4>Ciberseguridad y Hacking Ético</h4>
+              <p>BIG School</p>
+            </div>
+            <span class="cert-open"><i class="fas fa-arrow-up-right-from-square"></i></span>
+          </a>
+
+          <a class="cert-card reveal" href="../img/PR_DesarrolloIA.jpg" target="_blank" rel="noopener noreferrer">
+            <div class="cert-icon"><i class="fas fa-brain"></i></div>
+            <div class="cert-body">
+              <h4>Iniciación al desarrollo con IA</h4>
+              <p>BIG School</p>
+            </div>
+            <span class="cert-open"><i class="fas fa-arrow-up-right-from-square"></i></span>
+          </a>
+
+          <a class="cert-card reveal" href="../img/PR_Excel.pdf" target="_blank" rel="noopener noreferrer">
+            <div class="cert-icon"><i class="fas fa-table"></i></div>
+            <div class="cert-body">
+              <h4>Excel</h4>
+              <p>Santander | Open Academy</p>
+            </div>
+            <span class="cert-open"><i class="fas fa-arrow-up-right-from-square"></i></span>
+          </a>
+
+          <a class="cert-card reveal" href="../img/PR_Certificacion3D.pdf" target="_blank" rel="noopener noreferrer">
+            <div class="cert-icon"><i class="fas fa-cube"></i></div>
+            <div class="cert-body">
+              <h4>Iniciación a la impresión 3D</h4>
+              <p>Salesianos – INAEM · 2022</p>
+            </div>
+            <span class="cert-open"><i class="fas fa-arrow-up-right-from-square"></i></span>
+          </a>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HABILIDADES ===== -->
+    <section id="habilidades" class="section section-alt">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="section-index">04</span>
+          <h2>Habilidades</h2>
+        </div>
+
+        <div class="skills-bento">
+          <div class="bento reveal">
+            <h3><i class="fas fa-code"></i> Lenguajes</h3>
+            <div class="tags">
+              <span>Java</span><span>C#</span><span>SQL</span><span>Python</span><span>Dart</span><span>JavaScript</span>
+            </div>
+          </div>
+          <div class="bento reveal">
+            <h3><i class="fas fa-globe"></i> Web</h3>
+            <div class="tags">
+              <span>HTML</span><span>CSS</span><span>JavaScript</span><span>Node.js</span><span>PWA</span><span>SEO</span>
+            </div>
+          </div>
+          <div class="bento reveal">
+            <h3><i class="fas fa-mobile-screen"></i> Móvil</h3>
+            <div class="tags">
+              <span>Android Studio</span><span>Flutter</span><span>iOS</span><span>SQLite</span>
+            </div>
+          </div>
+          <div class="bento reveal">
+            <h3><i class="fas fa-database"></i> Bases de datos</h3>
+            <div class="tags">
+              <span>MySQL</span><span>SQL Server</span><span>NoSQL</span><span>phpMyAdmin</span>
+            </div>
+          </div>
+          <div class="bento reveal">
+            <h3><i class="fas fa-toolbox"></i> Herramientas</h3>
+            <div class="tags">
+              <span>Git</span><span>WordPress</span><span>Drupal</span><span>Excel avanzado</span><span>IA aplicada</span><span>Metodologías ágiles</span>
+            </div>
+          </div>
+          <div class="bento bento-wide reveal">
+            <h3><i class="fas fa-users"></i> Soft skills</h3>
+            <ul class="soft-list">
+              <li><i class="fas fa-check"></i> Comunicación efectiva y trabajo en equipo</li>
+              <li><i class="fas fa-check"></i> Pensamiento analítico y aprendizaje rápido</li>
+              <li><i class="fas fa-check"></i> Adaptabilidad a nuevos entornos</li>
+              <li><i class="fas fa-check"></i> Organización y orientación a resultados</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== LOGROS ===== -->
+    <section id="logros" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="section-index">05</span>
+          <h2>Logros y reconocimientos</h2>
+        </div>
+
+        <div class="awards-grid">
+          <article class="award reveal">
+            <div class="award-top">
+              <div class="award-icon"><i class="fas fa-trophy"></i></div>
+              <span class="pill pill-accent">Mayo 2025</span>
+            </div>
+            <h3>AragonSkills 2025 · 3er puesto</h3>
+            <p class="award-sub">Competición regional de Desarrollo Web</p>
+            <p>
+              Reconocimiento obtenido tras competir con estudiantes de toda Aragón en pruebas prácticas de
+              desarrollo web, evaluando competencias técnicas, resolución de problemas y trabajo bajo presión.
+            </p>
+            <a href="../img/Palacio_Ruben_CertificacionAS.pdf" class="btn btn-small" target="_blank" rel="noopener noreferrer">
+              <i class="fas fa-file-pdf"></i> Ver certificado
+            </a>
+          </article>
+
+          <article class="award reveal">
+            <div class="award-top">
+              <div class="award-icon"><i class="fas fa-envelope-open-text"></i></div>
+              <span class="pill pill-accent">Enero 2026</span>
+            </div>
+            <h3>Carta de recomendación · Ayto. Zaragoza</h3>
+            <p class="award-sub">Reconocimiento institucional</p>
+            <p>
+              Reconocimiento del Ayuntamiento de Zaragoza por las labores profesionales realizadas en
+              colaboración con la institución, destacando dedicación y calidad en el trabajo.
+            </p>
+            <a href="../img/CartaRecomendacion_redacted.pdf" class="btn btn-small" target="_blank" rel="noopener noreferrer">
+              <i class="fas fa-file-pdf"></i> Ver carta
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PROYECTOS ===== -->
+    <section id="proyectos" class="section section-alt">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="section-index">06</span>
+          <h2>Proyectos</h2>
+        </div>
+
+        <div class="filters" role="tablist" aria-label="Filtrar proyectos">
+          <button class="filter active" data-filter="all" role="tab" aria-selected="true">Todos</button>
+          <button class="filter" data-filter="web" role="tab" aria-selected="false">Web</button>
+          <button class="filter" data-filter="app" role="tab" aria-selected="false">Apps</button>
+        </div>
+
+        <div class="projects-grid">
+
+          <article class="project reveal" data-type="app">
+            <div class="project-cover">
+              <img src="../img/favicon.png" alt="Logotipo de GestionaTeam" class="lightbox-img cover-contain" loading="lazy">
+              <span class="project-type"><i class="fas fa-layer-group"></i> PWA · Android · iOS</span>
+            </div>
+            <div class="project-body">
+              <h3>GestionaTeam</h3>
+              <p>PWA y app multiplataforma para la gestión de equipos deportivos mediante encuestas y estadísticas.</p>
+              <div class="tags small">
+                <span>Flutter</span><span>Dart</span><span>PWA</span><span>JavaScript</span>
+              </div>
+              <div class="project-links">
+                <a href="https://gestionateam.web.app/" target="_blank" rel="noopener" class="btn btn-small btn-primary"><i class="fas fa-globe"></i> Visitar</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project reveal" data-type="web">
+            <div class="project-cover">
+              <img src="../img/Tapiceria1.webp" alt="Página web de Tapicerías Deluxe" class="lightbox-img" loading="lazy">
+              <span class="project-type"><i class="fas fa-globe"></i> Web + SEO</span>
+            </div>
+            <div class="project-body">
+              <h3>Tapicerías Deluxe</h3>
+              <p>Web profesional optimizada para SEO, con diseño responsive y gestión de Instagram para potenciar su visibilidad.</p>
+              <div class="tags small">
+                <span>HTML</span><span>CSS</span><span>JavaScript</span><span>SEO</span>
+              </div>
+              <div class="project-gallery">
+                <img src="../img/Tapiceria2.webp" alt="Tapicerías Deluxe, captura 2" class="lightbox-img" loading="lazy">
+                <img src="../img/Tapiceria3.webp" alt="Tapicerías Deluxe, captura 3" class="lightbox-img" loading="lazy">
+                <img src="../img/Tapiceria4.webp" alt="Tapicerías Deluxe, captura 4" class="lightbox-img" loading="lazy">
+              </div>
+              <div class="project-links">
+                <a href="https://tapiceriasdeluxe.com/" target="_blank" rel="noopener" class="btn btn-small btn-primary"><i class="fas fa-globe"></i> Visitar</a>
+                <a href="https://www.instagram.com/deluxetapicerias/" target="_blank" rel="noopener" class="btn btn-small"><i class="fab fa-instagram"></i> Instagram</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project reveal" data-type="web">
+            <div class="project-cover">
+              <img src="../img/termaebro1.png" alt="Página web de TermaEbro" class="lightbox-img" loading="lazy">
+              <span class="project-type"><i class="fas fa-globe"></i> Web</span>
+            </div>
+            <div class="project-body">
+              <h3>TermaEbro</h3>
+              <p>Web profesional con diseño moderno y responsive orientado a la presentación de sus servicios.</p>
+              <div class="tags small">
+                <span>HTML</span><span>CSS</span><span>JavaScript</span>
+              </div>
+              <div class="project-links">
+                <a href="https://termaebro.com" target="_blank" rel="noopener" class="btn btn-small btn-primary"><i class="fas fa-globe"></i> Visitar</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project reveal" data-type="app">
+            <div class="project-cover">
+              <img src="../img/Android1.png" alt="Pantalla principal de la app Android" class="lightbox-img cover-contain" loading="lazy">
+              <span class="project-type"><i class="fas fa-mobile-screen"></i> App Android</span>
+            </div>
+            <div class="project-body">
+              <h3>Gestor Deportivo (Android)</h3>
+              <p>App nativa para la gestión de equipos deportivos, con base de datos local y diseño moderno.</p>
+              <div class="tags small">
+                <span>Java</span><span>Android</span><span>SQLite</span>
+              </div>
+              <div class="project-gallery">
+                <img src="../img/Android2.png" alt="Gestión de equipos" class="lightbox-img" loading="lazy">
+                <img src="../img/Android3.png" alt="Estadísticas" class="lightbox-img" loading="lazy">
+                <img src="../img/Android4.png" alt="Perfil de usuario" class="lightbox-img" loading="lazy">
+              </div>
+              <div class="project-links">
+                <a href="https://play.google.com/store/apps/details?id=com.appStatsBaloncestoRuben.basketapp" target="_blank" rel="noopener" class="btn btn-small btn-primary"><i class="fab fa-google-play"></i> Play Store</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project reveal" data-type="web">
+            <div class="project-cover">
+              <img src="../img/Web1.png" alt="Vista principal de DominicosWeb" class="lightbox-img" loading="lazy">
+              <span class="project-type"><i class="fas fa-globe"></i> Web</span>
+            </div>
+            <div class="project-body">
+              <h3>DominicosWeb</h3>
+              <p>Portal web para la gestión y visualización de información del colegio Dominicos Zaragoza.</p>
+              <div class="tags small">
+                <span>HTML</span><span>CSS</span><span>JavaScript</span>
+              </div>
+              <div class="project-gallery">
+                <img src="../img/Web2.png" alt="Página de servicios" class="lightbox-img" loading="lazy">
+                <img src="../img/Web3.png" alt="Panel de administración" class="lightbox-img" loading="lazy">
+                <img src="../img/Web4.png" alt="Diseño responsive" class="lightbox-img" loading="lazy">
+              </div>
+              <div class="project-links">
+                <a href="https://github.com/RubenPalSis/DominicosWeb/tree/master" target="_blank" rel="noopener" class="btn btn-small btn-primary"><i class="fab fa-github"></i> GitHub</a>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CONTACTO ===== -->
+    <section id="contacto" class="section contact">
+      <div class="wrap">
+        <div class="contact-card reveal">
+          <div>
+            <span class="section-index">07</span>
+            <h2>¿Hablamos?</h2>
+            <p>Estoy abierto a nuevos retos, colaboraciones y proyectos en Zaragoza o en remoto.</p>
+            <a href="mailto:rubenpalsis11@gmail.com" class="btn btn-primary btn-lg"><i class="fas fa-paper-plane"></i> Escríbeme</a>
+          </div>
+          <ul class="contact-list">
+            <li><i class="fas fa-envelope"></i> <a href="mailto:rubenpalsis11@gmail.com">rubenpalsis11@gmail.com</a></li>
+            <li><i class="fas fa-phone"></i> <a href="tel:+34615906268">+34 615 90 62 68</a></li>
+            <li><i class="fas fa-location-dot"></i> <span>Zaragoza, España</span></li>
+            <li><i class="fab fa-linkedin"></i> <a href="https://linkedin.com/in/ruben-palacio-sisamon-4bb30425a" target="_blank" rel="noopener">LinkedIn</a></li>
+            <li><i class="fab fa-github"></i> <a href="https://github.com/RubenPalSis" target="_blank" rel="noopener">GitHub</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>© <span id="year"></span> Rubén Palacio Sisamon</p>
+      <p class="muted"><i class="fas fa-calendar-alt"></i> Última actualización: 05/10/2026</p>
+    </div>
+  </footer>
+
+  <!-- ===== LIGHTBOX ===== -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Visor de imágenes" hidden>
+    <button class="lightbox-close" aria-label="Cerrar">&times;</button>
+    <button class="lightbox-nav lightbox-prev" aria-label="Imagen anterior"><i class="fas fa-chevron-left"></i></button>
+    <img id="lightbox-img" alt="">
+    <button class="lightbox-nav lightbox-next" aria-label="Siguiente imagen"><i class="fas fa-chevron-right"></i></button>
+    <span class="lightbox-counter" id="lightbox-counter"></span>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
