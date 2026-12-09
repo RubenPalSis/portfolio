@@ -108,13 +108,18 @@ def load_content(path, root=ROOT):
         title = string(section["title"], "title")
         items = []
         for item in array(section["items"], "items"):
-            object_fields(item, {"subtitle", "date", "description", "details", "technologies", "links", "images"}, {"title"})
+            object_fields(item, {"subtitle", "date", "description", "project_type", "details", "technologies", "links", "images"}, {"title"})
             clean = {"title": string(item["title"], "title")}
             for key in ("subtitle", "date", "description"):
                 if key in item:
                     value = string(item[key], key, optional=True)
                     if value:
                         clean[key] = value
+            if "project_type" in item:
+                kind = string(item["project_type"], "project_type")
+                if section_id != "proyectos" or kind not in {"Web", "App", "PWA"}:
+                    raise ValueError("project_type se admite en Proyectos: Web, App o PWA")
+                clean["project_type"] = kind
             for key in ("details", "technologies"):
                 clean[key] = [s for t in array(item.get(key, []), key) if (s := string(t, key, optional=True))]
             clean["links"] = links(item.get("links", []))

@@ -10,7 +10,7 @@ La web y el CV descargable se generan juntos a partir de [`data/portfolio.json`]
 - Usa `https://` para webs externas. Añade capturas y documentos aptos para publicación en `img/`, y enlázalos como `img/archivo.ext` respetando las mayúsculas. Cada imagen necesita texto alternativo. Solo se publican los recursos referenciados, el icono del sitio y la verificación de Google. El CV muestra los enlaces a las capturas, sin incluir las galerías como imágenes.
 - Todo lo que añadas aquí será público tras publicar. No subas documentos con DNI, direcciones privadas, datos de terceros ni capturas de paneles privados.
 
-Las descripciones de Reconocimientos y Habilidades se muestran solo en la web. El CV conserva los títulos y los demás campos de esas secciones.
+Habilidades y la descripción y enlaces de Reconocimientos se muestran solo en la web. El CV presenta Proyectos en la columna lateral como «Nombre - Tipo». Al añadir un proyecto, usa `"project_type": "Web"`, `"App"` o `"PWA"`; si no lo indicas, el CV muestra solo el nombre. Si la ficha tiene enlaces, el nombre lleva al primero.
 
 ## Generar y previsualizar
 

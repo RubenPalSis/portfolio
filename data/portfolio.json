@@ -143,6 +143,7 @@
       "items": [
         {
           "title": "GestionaTeam",
+          "project_type": "PWA",
           "subtitle": "Gestión deportiva · PWA multiplataforma",
           "description": "Aplicación para que entrenadores y jugadores organicen la temporada de sus equipos.",
           "details": [
@@ -155,6 +156,7 @@
         },
         {
           "title": "BasketStats",
+          "project_type": "App",
           "subtitle": "Aplicación Android · Análisis de baloncesto",
           "description": "Registra estadísticas de baloncesto en directo durante un partido y permite consultar el rendimiento individual y colectivo.",
           "details": [
@@ -167,6 +169,7 @@
         },
         {
           "title": "Tapicerías Deluxe",
+          "project_type": "Web",
           "subtitle": "Web comercial · SEO",
           "description": "Sitio web de una tapicería de Zaragoza para presentar sus servicios y trabajos y facilitar la solicitud de presupuestos.",
           "details": ["Desarrollé la web adaptable a móviles, optimicé su posicionamiento y gestioné Instagram como escaparate de sus servicios."],
@@ -184,6 +187,7 @@
         },
         {
           "title": "TermaEbro",
+          "project_type": "Web",
           "subtitle": "Web corporativa",
           "description": "Sitio web corporativo para presentar los servicios de climatización de TermaEbro en Zaragoza.",
           "details": ["Diseñé y desarrollé una presentación de servicios con una interfaz adaptable a móviles y ordenadores."],
@@ -193,6 +197,7 @@
         },
         {
           "title": "DominicosWeb",
+          "project_type": "Web",
           "subtitle": "Portal web",
           "description": "Portal informativo para Dominicos Zaragoza, centrado en la actividad de baloncesto del club.",
           "details": ["Desarrollé páginas para consultar información, actividades y servicios del club desde el navegador."],

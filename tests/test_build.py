@@ -52,21 +52,29 @@ class BuildTest(unittest.TestCase):
         projects = next(s["items"] for s in self.data["sections"] if s["id"] == "proyectos")
         temp_project = {
             "title": "ZPProyecto Temporal 910",
+            "project_type": "App",
             "description": "Descripcion de prueba original ZX910",
             "technologies": ["TecnologiaZX910"],
         }
         projects.insert(0, temp_project)
         self.data["sections"].append({"id": "test-empty", "title": "Seccion sin fichas 910", "items": []})
         site, pdf = self.regenerate()
-        self.assertBoth(site, pdf, *[temp_project[k] for k in ("title", "description")], "TecnologiaZX910")
+        self.assertBoth(site, pdf, temp_project["title"])
+        self.assertIn("ZPProyecto Temporal 910 - App", pdf_text(pdf)[0])
+        self.assertIn(temp_project["description"], site)
+        self.assertIn("TecnologiaZX910", site)
+        self.assertNotIn("TecnologiaZX910", " ".join(pdf_text(pdf)))
         self.assertNotIn("Seccion sin fichas 910", site + " ".join(pdf_text(pdf)))
         for output in (site, " ".join(pdf_text(pdf))):
             self.assertLess(output.index(temp_project["title"]), output.index("GestionaTeam"))
 
-        temp_project.update(title="Proyecto Renombrado ZX910", description="Nueva descripcion ZX910")
+        temp_project.update(title="Proyecto Renombrado ZX910", description="Nueva descripcion ZX910", project_type="PWA")
         projects.append(projects.pop(0))
         site, pdf = self.regenerate()
-        self.assertBoth(site, pdf, temp_project["title"], temp_project["description"])
+        self.assertBoth(site, pdf, temp_project["title"])
+        self.assertIn("Proyecto Renombrado ZX910 - PWA", pdf_text(pdf)[0])
+        self.assertIn(temp_project["description"], site)
+        self.assertNotIn(temp_project["description"], " ".join(pdf_text(pdf)))
         for output in (site, " ".join(pdf_text(pdf))):
             self.assertNotIn("ZPProyecto Temporal 910", output)
             self.assertNotIn("Descripcion de prueba original ZX910", output)
@@ -74,8 +82,8 @@ class BuildTest(unittest.TestCase):
 
         projects.pop()
         site, pdf = self.regenerate()
-        for value in temp_project.values():
-            if isinstance(value, str):
+        for key, value in temp_project.items():
+            if key != "project_type" and isinstance(value, str):
                 self.assertNotIn(value, site + " ".join(pdf_text(pdf)))
         self.assertNotIn("TecnologiaZX910", site + " ".join(pdf_text(pdf)))
 
@@ -84,8 +92,9 @@ class BuildTest(unittest.TestCase):
         for output in (site, " ".join(pdf_text(pdf))):
             self.assertLess(output.index("ZierzoWare"), output.index("Grado Superior en Desarrollo"))
             self.assertLess(output.index("Grado Superior en Desarrollo"), output.index("Ciberseguridad y Hacking Ético"))
-            self.assertLess(output.index("Permiso de conducir B y vehículo propio"), output.index("GestionaTeam"))
-            self.assertEqual(output.count("Permiso de conducir B y vehículo propio"), 1)
+        self.assertLess(site.index("Permiso de conducir B y vehículo propio"), site.index("GestionaTeam"))
+        self.assertEqual(site.count("Permiso de conducir B y vehículo propio"), 1)
+        self.assertEqual(" ".join(pdf_text(pdf)).count("Permiso de conducir B y vehículo propio"), 1)
         html = (self.output / "index.html").read_text(encoding="utf-8")
         training = html.split('<section class="section" id="formacion"', 1)[1].split('<section class="section" id="proyectos"', 1)[0]
         self.assertIn('id="cursos"', training)
@@ -98,23 +107,37 @@ class BuildTest(unittest.TestCase):
             for obj in page.get("/Annots", [])
         ])
 
-    def test_recognition_and_skill_descriptions_are_web_only(self):
+    def test_pdf_sidebar_uses_compact_projects_and_omits_award_links_and_skills(self):
         sections = {section["id"]: section for section in self.data["sections"]}
-        for number in range(25):
-            sections["habilidades"]["items"].append({
-                "title": f"Competencia de prueba {number:02}",
-                "description": f"Descripción exclusiva web {number:02}",
-            })
         site, pdf = self.regenerate()
-        printed = " ".join(pdf_text(pdf))
-        self.assertIn("Competencia de prueba 24", " ".join(pdf_text(pdf)[1:]))
-        for section_id in ("reconocimientos", "habilidades"):
-            for item in sections[section_id]["items"]:
-                self.assertBoth(site, pdf, item["title"])
-                if description := item.get("description"):
-                    self.assertIn(description, site)
-                    self.assertNotIn(description, printed)
-        self.assertBoth(site, pdf, sections["proyectos"]["items"][0]["description"])
+        first, *rest = pdf_text(pdf)
+        printed = " ".join([first, *rest])
+        html = (self.output / "index.html").read_text(encoding="utf-8")
+        uris = {
+            obj.get_object().get("/A", {}).get("/URI")
+            for page in pdf.pages
+            for obj in page.get("/Annots", [])
+        }
+        for item in sections["reconocimientos"]["items"]:
+            self.assertBoth(site, pdf, item["title"])
+            self.assertIn(item["description"], site)
+            self.assertNotIn(item["description"], printed)
+            for link in item["links"]:
+                self.assertIn(link["label"], site)
+                self.assertIn(link["url"], html)
+                self.assertNotIn(link["label"], printed)
+                self.assertNotIn(link["url"], uris)
+        for item in sections["habilidades"]["items"]:
+            self.assertIn(item["title"], site)
+            self.assertNotIn(item["title"], printed)
+        self.assertNotIn("HABILIDADES", printed)
+        self.assertIn("PROYECTOS", first)
+        self.assertNotIn("PROYECTOS", " ".join(rest))
+        for item in sections["proyectos"]["items"]:
+            self.assertIn(f'{item["title"]} - {item["project_type"]}', first)
+            self.assertIn(item["description"], site)
+            self.assertNotIn(item["description"], printed)
+            self.assertEqual(printed.count(item["title"]), 1)
 
     def test_build_keeps_previous_outputs_if_pdf_fails(self):
         self.regenerate()
@@ -129,7 +152,7 @@ class BuildTest(unittest.TestCase):
 
     def test_three_pages_heading_links_type_and_first_page_only(self):
         profile = self.data["profile"]
-        projects = next(s["items"] for s in self.data["sections"] if s["id"] == "proyectos")
+        projects = next(s["items"] for s in self.data["sections"] if s["id"] == "experiencia")
         for n in range(20):
             projects.append({
                 "title": f"Proyecto prueba bloque {n:02}",
@@ -165,6 +188,8 @@ class BuildTest(unittest.TestCase):
             page.extract_text(visitor_text=visit)
         self.assertEqual(len(body_sizes), 1)
         for section in self.data["sections"]:
+            if section["id"] == "habilidades":
+                continue
             # An overview section that is in the sidebar may be uppercase.
             title, first = section["title"].casefold(), section["items"][0]["title"].casefold()
             self.assertTrue(any(title in p.casefold() and first in p.casefold() for p in pages), title)

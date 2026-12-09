@@ -47,10 +47,32 @@ WHITE = colors.HexColor("#fffefd")
 LIGHT = colors.HexColor("#c9dcd4")
 DEEP = colors.HexColor("#1a3b32")
 
-SIDEBAR_SECTIONS = {
-    "reconocimientos", "premios", "habilidades", "habilidades-tecnicas",
-    "habilidades-personales", "habilidades-interpersonales", "movilidad",
-}
+AWARD_SECTIONS = {"reconocimientos", "premios"}
+SIDEBAR_SECTIONS = AWARD_SECTIONS | {"proyectos", "movilidad"}
+
+
+def _cv_sections(sections):
+    visible = []
+    for section in sections:
+        section_id = section["id"]
+        if not section["items"] or section_id.split("-", 1)[0] == "habilidades":
+            continue
+        if section_id in AWARD_SECTIONS:
+            # Drop URL sources as well as descriptions (no image-link fallback).
+            fields = ("title", "subtitle", "date", "details", "technologies")
+        elif section_id == "proyectos":
+            fields = ("title", "project_type", "links")
+        else:
+            visible.append(section)
+            continue
+        visible.append({**section, "items": [
+            {key: item[key] for key in fields if key in item}
+            | ({"compact_project": True} if section_id == "proyectos" else {})
+            for item in section["items"]
+        ]})
+    # The summary goes in the sidebar after the award, even when projects
+    # appear earlier in the website navigation.
+    return sorted(visible, key=lambda section: section["id"] == "proyectos")
 
 
 def _register_fonts():
@@ -148,6 +170,16 @@ def _anchor(item, use_value=False):
 
 
 def _item_blocks(item, styles):
+    if item.get("compact_project"):
+        title = item["title"]
+        link = next(iter(item.get("links", ())), None)
+        caption = _anchor({"url": link["url"], "label": title}) if link else escape(title)
+        kind = item.get("project_type")
+        if kind:
+            caption += f' <font name="CVSans" color="{styles["meta"].textColor.hexval()}">- {escape(kind)}</font>'
+        block = Paragraph(caption, styles["title"])
+        block.keepWithNext = False
+        return [block]
     blocks = [_p(item["title"], styles["title"])]
     meta = " | ".join(x for x in (item.get("subtitle"), item.get("date")) if x)
     if meta:
@@ -307,19 +339,7 @@ def build_pdf(data, output, root):
     output, root = Path(output), Path(root)
     _register_fonts()
     profile = data["profile"]
-    sections = [section for section in data.get("sections", ()) if section["items"]]
-    # The website keeps the full descriptions; the CV only omits the
-    # description field in these sections, including any overflow pages.
-    sections = [
-        {**section, "items": [
-            {key: value for key, value in item.items() if key != "description"}
-            for item in section["items"]
-        ]}
-        if section["id"] in {"reconocimientos", "premios"}
-        or section["id"].split("-", 1)[0] == "habilidades"
-        else section
-        for section in sections
-    ]
+    sections = _cv_sections(data.get("sections", ()))
     styles, sidebar_styles = _typography(), _typography(dark=True)
     photo = _photo(root, profile["photo"]) if profile.get("photo") else None
     photo_size = 137 if photo else 0
@@ -365,6 +385,21 @@ def build_pdf(data, output, root):
         if role is not None:
             role.drawOn(canvas, MAIN_X, HEIGHT - hero_height + 10)
 
+    first_column_height = HEIGHT - hero_height - 10 - BOTTOM
+    full_width = WIDTH - 2 * TOP
+    estimated_height = sum(
+        _stack_height([
+            _SectionHeading(section["title"], styles["heading"]),
+            *(block for item in section["items"] for block in _item_blocks(item, styles)),
+        ], MAIN_WIDTH)
+        for section in main
+    ) + _stack_height(contact_story, MAIN_WIDTH)
+    if profile.get("summary"):
+        estimated_height += _stack_height([
+            _SectionHeading("Sobre mí", styles["heading"]), _p(profile["summary"], styles["body"]),
+        ], MAIN_WIDTH)
+    two_columns = estimated_height > first_column_height + (HEIGHT - TOP - BOTTOM) * 0.8
+
     def paint_next(canvas, doc):
         # Continue directly into the content: no second cover or contact.
         # The narrow margin band and fine gutter retain the first-page palette.
@@ -375,7 +410,8 @@ def build_pdf(data, output, root):
         canvas.setStrokeColor(RULE)
         canvas.setLineWidth(0.65)
         canvas.line(TOP, 22, WIDTH - TOP - 21, 22)
-        canvas.line(NEXT_RIGHT_X - NEXT_GUTTER / 2, BOTTOM + 7, NEXT_RIGHT_X - NEXT_GUTTER / 2, HEIGHT - TOP)
+        if two_columns:
+            canvas.line(NEXT_RIGHT_X - NEXT_GUTTER / 2, BOTTOM + 7, NEXT_RIGHT_X - NEXT_GUTTER / 2, HEIGHT - TOP)
         canvas.setFillColor(MUTED)
         canvas.setFont("CVSans", 8)
         canvas.drawRightString(WIDTH - TOP, 19, f"{doc.page:02d}")
@@ -396,7 +432,7 @@ def build_pdf(data, output, root):
             id="Continuación", frames=[
                 frame(TOP, NEXT_LEFT_WIDTH, TOP),
                 frame(NEXT_RIGHT_X, NEXT_RIGHT_WIDTH, TOP),
-            ],
+            ] if two_columns else [frame(TOP, full_width, TOP)],
             onPage=paint_next,
         ),
     ])
@@ -404,13 +440,7 @@ def build_pdf(data, output, root):
     if profile.get("summary"):
         story.append(_SectionHeading("Sobre mí", styles["heading"]))
         story.append(_p(profile["summary"], styles["body"]))
-    # Technical/soft-skill cards that overflow the dark sidebar continue
-    # in the first available column, before the project showcase.
-    overflow = [section for section in main if section["id"].startswith("habilidades")]
-    story_order = [section for section in main if section not in overflow]
-    projects = next((i for i, section in enumerate(story_order) if section["id"] == "proyectos"), len(story_order))
-    story_order[projects:projects] = overflow
-    for section in story_order:
+    for section in main:
         story.extend(_section_story(section, styles))
     story.extend(contact_story)
     if not story:
