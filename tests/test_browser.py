@@ -160,6 +160,15 @@ class BrowserTest(unittest.TestCase):
                 def box(selector):
                     return page.locator(selector).bounding_box()
 
+                formation = page.locator("#formacion")
+                expect(formation.get_by_role("heading", name="Formación", level=2)).to_have_count(1)
+                self.assertEqual(formation.get_by_role("heading", level=3).all_text_contents(),
+                                 ["Estudios", "Certificaciones", "Cursos"])
+                self.assertEqual(page.locator("#estudios").count(), 1)
+                expect(page.locator("#estudios").get_by_role("heading", level=4)).to_have_count(2)
+                self.assertLess(box("#titulo-formacion")["y"], box("#titulo-estudios")["y"])
+                self.assertLess(box("#titulo-formacion")["y"], box("#titulo-cursos")["y"])
+
                 main = box(".education-main")
                 courses = box("#cursos")
                 track = box("#cursos-selector")
@@ -169,7 +178,7 @@ class BrowserTest(unittest.TestCase):
                     self.assertAlmostEqual(main["width"], 2 * courses["width"], delta=1)
                     self.assertLessEqual(main["x"] + main["width"], courses["x"])
                     self.assertAlmostEqual(main["y"], courses["y"], delta=1)
-                    for selector in (".education-main > .cards", "#certificaciones .cards"):
+                    for selector in ("#estudios .cards", "#certificaciones .cards"):
                         first, second = box(f"{selector} article:nth-child(1)"), box(f"{selector} article:nth-child(2)")
                         self.assertAlmostEqual(first["y"], second["y"], delta=1)
                         self.assertAlmostEqual(first["width"], second["width"], delta=1)

@@ -118,8 +118,14 @@ def _section(section, children=(), reserved=()):
     key, label = _text(section["id"]), _text(section["title"])
     nested = bool(section.get("parent"))
     heading, card_heading = ("h3", "h4") if nested else ("h2", "h3")
-    items = "".join(_item(item, card_heading) for item in section["items"])
-    aliases = {"formacion": ("estudios",), "certificaciones": ("movilidad", "movilidad-logros")}.get(key, ())
+    if key == "formacion":
+        studies = (
+            [{"id": "estudios", "title": "Estudios", "parent": "formacion", "items": section["items"]}]
+            if section["items"] else []
+        )
+        children = [*studies, *children]
+    items = "" if key == "formacion" else "".join(_item(item, card_heading) for item in section["items"])
+    aliases = {"certificaciones": ("movilidad", "movilidad-logros")}.get(key, ())
     legacy_anchor = "".join(
         f'<span id="{slug}" class="legacy-anchor" aria-hidden="true"></span>'
         for slug in aliases if slug not in reserved
@@ -142,7 +148,10 @@ def _section(section, children=(), reserved=()):
     if key == "formacion" and any(child["id"] == "cursos" for child in children):
         academic = "".join(_section(child, reserved=reserved) for child in children if child["id"] != "cursos")
         courses = "".join(_section(child, reserved=reserved) for child in children if child["id"] == "cursos")
-        content = f'<div class="education-layout"><div class="education-main">{content}{academic}</div>{courses}</div>'
+        if academic:
+            content += f'<div class="education-layout"><div class="education-main">{academic}</div>{courses}</div>'
+        else:
+            content += courses
     else:
         content += "".join(_section(child, reserved=reserved) for child in children)
     return (
