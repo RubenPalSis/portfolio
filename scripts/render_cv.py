@@ -1,5 +1,6 @@
 """Generate the printable CV directly from the shared portfolio content."""
 
+import re
 from io import BytesIO
 from pathlib import Path
 from urllib.parse import unquote, urljoin
@@ -48,7 +49,28 @@ LIGHT = colors.HexColor("#c9dcd4")
 DEEP = colors.HexColor("#1a3b32")
 
 AWARD_SECTIONS = {"reconocimientos", "premios"}
-SIDEBAR_SECTIONS = AWARD_SECTIONS | {"proyectos", "movilidad"}
+SIDEBAR_SECTIONS = AWARD_SECTIONS | {"proyectos", "cursos", "movilidad"}
+
+
+def _cv_experience(section):
+    items = section["items"]
+    titles = {item["title"] for item in items}
+    teams = section.get("cv_coaching", ())
+    grouped = {team["title"] for team in teams if "title" in team}
+    labels = [team["label"] for team in teams if "title" not in team or team["title"] in titles]
+    result = []
+    for item in items:
+        if item["title"] in grouped:
+            continue
+        if summary := item.get("cv_summary"):
+            item = {**item, "description": summary, "details": []}
+        result.append(item)
+    if labels:
+        result.append({
+            "title": "Entrenador de baloncesto", "description": "Equipos:",
+            "details": labels,
+        })
+    return {**section, "items": result}
 
 
 def _cv_sections(sections):
@@ -57,22 +79,33 @@ def _cv_sections(sections):
         section_id = section["id"]
         if not section["items"] or section_id.split("-", 1)[0] == "habilidades":
             continue
-        if section_id in AWARD_SECTIONS:
+        if section_id == "experiencia":
+            visible.append(_cv_experience(section))
+        elif section_id in AWARD_SECTIONS:
             # Drop URL sources as well as descriptions (no image-link fallback).
             fields = ("title", "subtitle", "date", "details", "technologies")
-        elif section_id == "proyectos":
-            fields = ("title", "project_type", "links")
+            visible.append({**section, "items": [
+                {key: item[key] for key in fields if key in item}
+                for item in section["items"]
+            ]})
+        elif section_id in {"proyectos", "cursos"}:
+            items = []
+            for item in section["items"]:
+                if section_id == "proyectos":
+                    suffix = item.get("project_type")
+                else:
+                    year = re.search(r"\b[0-9]{4}$", item.get("date", ""))
+                    suffix = year.group() if year else item.get("date") or item.get("subtitle")
+                items.append({
+                    "title": item["title"], "links": item.get("links", ()),
+                    "compact": True, "suffix": suffix,
+                })
+            visible.append({key: value for key, value in {**section, "items": items}.items() if key != "parent"})
         else:
             visible.append(section)
-            continue
-        visible.append({**section, "items": [
-            {key: item[key] for key in fields if key in item}
-            | ({"compact_project": True} if section_id == "proyectos" else {})
-            for item in section["items"]
-        ]})
-    # The summary goes in the sidebar after the award, even when projects
-    # appear earlier in the website navigation.
-    return sorted(visible, key=lambda section: section["id"] == "proyectos")
+    # Keep the CV sidebar order independent of the web navigation.
+    sidebar_order = {"proyectos": 1, "cursos": 2}
+    return sorted(visible, key=lambda section: sidebar_order.get(section["id"], 0))
 
 
 def _register_fonts():
@@ -170,11 +203,11 @@ def _anchor(item, use_value=False):
 
 
 def _item_blocks(item, styles):
-    if item.get("compact_project"):
+    if item.get("compact"):
         title = item["title"]
         link = next(iter(item.get("links", ())), None)
         caption = _anchor({"url": link["url"], "label": title}) if link else escape(title)
-        kind = item.get("project_type")
+        kind = item.get("suffix")
         if kind:
             caption += f' <font name="CVSans" color="{styles["meta"].textColor.hexval()}">- {escape(kind)}</font>'
         block = Paragraph(caption, styles["title"])

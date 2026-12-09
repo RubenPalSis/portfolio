@@ -91,7 +91,7 @@ class BuildTest(unittest.TestCase):
         site, pdf = self.regenerate()
         for output in (site, " ".join(pdf_text(pdf))):
             self.assertLess(output.index("ZierzoWare"), output.index("Grado Superior en Desarrollo"))
-            self.assertLess(output.index("Grado Superior en Desarrollo"), output.index("Ciberseguridad y Hacking Ético"))
+        self.assertLess(site.index("Grado Superior en Desarrollo"), site.index("Ciberseguridad y Hacking Ético"))
         self.assertLess(site.index("Permiso de conducir B y vehículo propio"), site.index("GestionaTeam"))
         self.assertEqual(site.count("Permiso de conducir B y vehículo propio"), 1)
         self.assertEqual(" ".join(pdf_text(pdf)).count("Permiso de conducir B y vehículo propio"), 1)
@@ -138,6 +138,34 @@ class BuildTest(unittest.TestCase):
             self.assertIn(item["description"], site)
             self.assertNotIn(item["description"], printed)
             self.assertEqual(printed.count(item["title"]), 1)
+
+    def test_compact_cv_coaching_jobs_and_courses(self):
+        sections = {section["id"]: section for section in self.data["sections"]}
+        site, pdf = self.regenerate()
+        self.assertEqual(len(pdf.pages), 1)
+        printed, = pdf_text(pdf)
+        self.assertLess(printed.index("PROYECTOS"), printed.index("CURSOS Y CERTIFICACIONES"))
+        self.assertIn("Ciberseguridad y Hacking Ético - 2026", printed)
+        self.assertIn("Entrenador de baloncesto Equipos:", printed)
+        self.assertEqual(printed.count("Entrenador de baloncesto"), 1)
+        teams = ["Old School Basket", "Baloncesto Dominicos", "Casademont Zaragoza Cantera"]
+        self.assertEqual([printed.index(t) for t in teams], sorted(printed.index(t) for t in teams))
+        self.assertNotIn("Old School Basket", site)
+        for job in sections["experiencia"]["items"]:
+            if summary := job.get("cv_summary"):
+                self.assertIn(summary, printed)
+                self.assertNotIn(summary, site)
+                for detail in job["details"]:
+                    self.assertIn(detail, site)
+                    self.assertNotIn(detail, printed)
+        self.assertIn("Carta de recomendación del Ayuntamiento de Zaragoza", printed)
+
+        # Removing a club's shared entry also removes its CV listing.
+        sections["experiencia"]["items"] = [
+            job for job in sections["experiencia"]["items"] if job["title"] != "Dominicos"
+        ]
+        _, pdf = self.regenerate()
+        self.assertNotIn("Baloncesto Dominicos", " ".join(pdf_text(pdf)))
 
     def test_build_keeps_previous_outputs_if_pdf_fails(self):
         self.regenerate()

@@ -100,7 +100,7 @@ def load_content(path, root=ROOT):
     ids = set()
     sections = []
     for section in array(data["sections"], "sections"):
-        object_fields(section, {"parent"}, {"id", "title", "items"})
+        object_fields(section, {"parent", "cv_coaching"}, {"id", "title", "items"})
         section_id = string(section["id"], "id")
         if not re.fullmatch(r"[a-z][a-z0-9-]*", section_id) or section_id in ids or section_id in {"inicio", "contacto", "sobre-mi"}:
             raise ValueError(f"ID de sección inválido, reservado o duplicado: {section_id}")
@@ -108,9 +108,9 @@ def load_content(path, root=ROOT):
         title = string(section["title"], "title")
         items = []
         for item in array(section["items"], "items"):
-            object_fields(item, {"subtitle", "date", "description", "project_type", "details", "technologies", "links", "images"}, {"title"})
+            object_fields(item, {"subtitle", "date", "description", "cv_summary", "project_type", "details", "technologies", "links", "images"}, {"title"})
             clean = {"title": string(item["title"], "title")}
-            for key in ("subtitle", "date", "description"):
+            for key in ("subtitle", "date", "description", "cv_summary"):
                 if key in item:
                     value = string(item[key], key, optional=True)
                     if value:
@@ -128,6 +128,14 @@ def load_content(path, root=ROOT):
         normalized = {"id": section_id, "title": title, "items": items}
         if "parent" in section:
             normalized["parent"] = string(section["parent"], "parent")
+        if "cv_coaching" in section:
+            if section_id != "experiencia":
+                raise ValueError("cv_coaching solo se admite en Experiencia")
+            teams = []
+            for team in array(section["cv_coaching"], "cv_coaching"):
+                object_fields(team, {"title"}, {"label"})
+                teams.append({key: string(value, key) for key, value in team.items()})
+            normalized["cv_coaching"] = teams
         sections.append(normalized)
 
     parents = {s["id"] for s in sections if "parent" not in s}

@@ -17,9 +17,15 @@
     {
       "id": "experiencia",
       "title": "Experiencia",
+      "cv_coaching": [
+        { "label": "Old School Basket" },
+        { "title": "Dominicos", "label": "Baloncesto Dominicos" },
+        { "title": "Casademont Zaragoza", "label": "Casademont Zaragoza Cantera" }
+      ],
       "items": [
         {
           "title": "ZierzoWare",
+          "cv_summary": "Desarrollo web y de aplicaciones con PHP y SQL. Creación de consultas personalizadas y estadísticas, gestión de MySQL con phpMyAdmin y mantenimiento de código con Git.",
           "subtitle": "Programador informático",
           "date": "Junio 2026 – Actualidad",
           "details": [
@@ -31,6 +37,7 @@
         },
         {
           "title": "EvelB",
+          "cv_summary": "Colaboración con la Oficina Técnica de Gobierno del Dato del Ayuntamiento de Zaragoza. Desarrollo y mantenimiento de portales accesibles con WordPress y Drupal, y apoyo a aplicaciones iOS y Android.",
           "subtitle": "Desarrollador Full-Stack Junior",
           "date": "Octubre 2025 – Enero 2026",
           "description": "Colaboración como personal externo con la Oficina Técnica de Gobierno del Dato del Ayuntamiento de Zaragoza.",
@@ -43,6 +50,7 @@
         },
         {
           "title": "Técnicas Radiofísicas S.L.U.",
+          "cv_summary": "Desarrollo de aplicaciones internas con Java, consultas SQL y herramientas web con HTML, CSS, JavaScript y Node.js para gestionar productos, ventas y usuarios.",
           "subtitle": "Desarrollador de Aplicaciones · Prácticas",
           "date": "Marzo 2025 – Junio 2025",
           "details": [
@@ -53,6 +61,7 @@
         },
         {
           "title": "Asseco Spain",
+          "cv_summary": "Diagnóstico y resolución de incidencias, gestión de dispositivos iOS con MDM y apoyo a la instalación y verificación de sistemas.",
           "subtitle": "Técnico de Soporte Informático · Prácticas",
           "date": "Marzo 2023 – Junio 2023",
           "details": [
