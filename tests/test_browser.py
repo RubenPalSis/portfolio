@@ -124,24 +124,80 @@ class BrowserTest(unittest.TestCase):
                 following = courses.get_by_role("button", name="Curso siguiente")
                 self.assertEqual(following.get_attribute("aria-controls"), "cursos-selector")
                 expect(previous).to_have_attribute("aria-disabled", "true")
-                expect(counter).to_have_text("1 / 18")
-                for index in range(2, 19):
+                rows, columns = (2, 2) if width >= 1024 else (1, 1)
+                last = 18 // rows - columns
+
+                def position(index):
+                    first = index * rows + 1
+                    return f"{first}–{first + 3} / 18" if rows == 2 else f"{first} / 18"
+
+                expect(counter).to_have_text(position(0))
+                for index in range(1, last + 1):
                     following.click()
-                    expect(counter).to_have_text(f"{index} / 18")
-                    card = track.locator("article").nth(index - 1)
+                    expect(counter).to_have_text(position(index))
+                    card = track.locator("article").nth(index * rows)
                     self.assertTrue(card.evaluate(
                         """el => Math.abs(el.getBoundingClientRect().left -
                         el.parentElement.getBoundingClientRect().left) < 3"""
                     ))
                 expect(following).to_have_attribute("aria-disabled", "true")
                 previous.press("Enter")
-                expect(counter).to_have_text("17 / 18")
+                expect(counter).to_have_text(position(last - 1))
                 track.press("Home")
-                expect(counter).to_have_text("1 / 18")
+                expect(counter).to_have_text(position(0))
                 track.press("ArrowRight")
-                expect(counter).to_have_text("2 / 18")
+                expect(counter).to_have_text(position(1))
+                track.press("End")
+                expect(counter).to_have_text(position(last))
                 expect(page.locator("#proyectos .carousel-count")).to_have_text("1 / 5")
                 expect(page.locator("#certificaciones .carousel-controls")).to_have_count(0)
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width + 1)
+
+    def test_desktop_education_grid_and_mobile_stack(self):
+        for width in (1024, 1440, 390):
+            with self.subTest(width=width):
+                page = self.page(width, 900, reduced_motion="reduce")
+                def box(selector):
+                    return page.locator(selector).bounding_box()
+
+                formation = page.locator("#formacion")
+                expect(formation.get_by_role("heading", name="Formación", level=2)).to_have_count(1)
+                self.assertEqual(formation.get_by_role("heading", level=3).all_text_contents(),
+                                 ["Estudios", "Certificaciones", "Cursos"])
+                self.assertEqual(page.locator("#estudios").count(), 1)
+                expect(page.locator("#estudios").get_by_role("heading", level=4)).to_have_count(2)
+                self.assertLess(box("#titulo-formacion")["y"], box("#titulo-estudios")["y"])
+                self.assertLess(box("#titulo-formacion")["y"], box("#titulo-cursos")["y"])
+
+                main = box(".education-main")
+                courses = box("#cursos")
+                track = box("#cursos-selector")
+                course_one = box("#cursos-selector article:nth-child(1)")
+                course_two = box("#cursos-selector article:nth-child(2)")
+                if width >= 1024:
+                    self.assertAlmostEqual(main["width"], 2 * courses["width"], delta=1)
+                    self.assertLessEqual(main["x"] + main["width"], courses["x"])
+                    self.assertAlmostEqual(main["y"], courses["y"], delta=1)
+                    for selector in ("#estudios .cards", "#certificaciones .cards"):
+                        first, second = box(f"{selector} article:nth-child(1)"), box(f"{selector} article:nth-child(2)")
+                        self.assertAlmostEqual(first["y"], second["y"], delta=1)
+                        self.assertAlmostEqual(first["width"], second["width"], delta=1)
+                        self.assertLess(first["x"], second["x"])
+                    course_three = box("#cursos-selector article:nth-child(3)")
+                    course_four = box("#cursos-selector article:nth-child(4)")
+                    course_five = box("#cursos-selector article:nth-child(5)")
+                    self.assertAlmostEqual(course_one["x"], course_two["x"], delta=1)
+                    self.assertLess(course_one["y"], course_two["y"])
+                    self.assertAlmostEqual(course_three["x"], course_four["x"], delta=1)
+                    self.assertAlmostEqual(course_one["y"], course_three["y"], delta=1)
+                    self.assertAlmostEqual(course_two["y"], course_four["y"], delta=1)
+                    self.assertAlmostEqual(course_one["width"], course_three["width"], delta=1)
+                    self.assertLessEqual(course_four["x"] + course_four["width"], track["x"] + track["width"] + 1)
+                    self.assertGreaterEqual(course_five["x"], track["x"] + track["width"] - 1)
+                else:
+                    self.assertAlmostEqual(main["width"], courses["width"], delta=1)
+                    self.assertLessEqual(main["y"] + main["height"], courses["y"])
+                    self.assertGreaterEqual(course_two["x"], track["x"] + track["width"] - 1)
                 self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width + 1)
 
     def test_web_certifications_and_coaching(self):
