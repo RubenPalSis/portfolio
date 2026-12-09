@@ -125,33 +125,48 @@ function initCarousel(track) {
   track.classList.add('carousel-track');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  const leftOf = (card) => card.getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
-  const visibleIndex = () => cards.reduce((best, card, i) =>
-    Math.abs(leftOf(card) - track.scrollLeft) < Math.abs(leftOf(cards[best]) - track.scrollLeft) ? i : best, 0);
+  function position() {
+    const css = getComputedStyle(track);
+    const rows = Number(css.getPropertyValue('--carousel-rows')) || 1;
+    const columns = Number(css.getPropertyValue('--carousel-columns')) || 1;
+    const leading = cards[0].getBoundingClientRect().left;
+    const stops = cards.filter((_, i) => i % rows === 0)
+      .map((card) => card.getBoundingClientRect().left - leading);
+    const last = Math.max(0, stops.length - columns);
+    const active = stops.slice(0, last + 1).reduce((closest, offset, i) =>
+      Math.abs(offset - track.scrollLeft) < Math.abs(stops[closest] - track.scrollLeft) ? i : closest, 0);
+    return {rows, columns, stops, last, active};
+  }
+
   function refresh() {
-    const active = visibleIndex();
+    const {rows, columns, last, active} = position();
     previous.setAttribute('aria-disabled', String(active === 0));
-    next.setAttribute('aria-disabled', String(active === cards.length - 1));
-    const label = `${active + 1} / ${cards.length}`;
+    next.setAttribute('aria-disabled', String(active === last));
+    const firstItem = active * rows + 1;
+    const lastItem = Math.min(cards.length, (active + columns) * rows);
+    const range = firstItem === lastItem ? firstItem : `${firstItem}–${lastItem}`;
+    const label = `${range} / ${cards.length}`;
     if (count.textContent !== label) count.textContent = label;
   }
 
-  function go(index) {
-    if (index < 0 || index >= cards.length) return;
-    track.scrollTo({left: leftOf(cards[index]), behavior: reduced.matches ? 'instant' : 'smooth'});
+  function move(delta) {
+    const {active, last, stops} = position();
+    const target = delta === 'start' ? 0 : delta === 'end' ? last : active + delta;
+    if (target < 0 || target > last) return;
+    track.scrollTo({left: stops[target], behavior: reduced.matches ? 'instant' : 'smooth'});
   }
 
-  previous.addEventListener('click', () => go(visibleIndex() - 1));
-  next.addEventListener('click', () => go(visibleIndex() + 1));
+  previous.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
   track.addEventListener('scroll', refresh, {passive: true});
   track.addEventListener('keydown', (event) => {
     if (event.target !== track || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
     switch (event.key) {
-      case 'ArrowLeft': go(visibleIndex() - 1); break;
-      case 'ArrowRight': go(visibleIndex() + 1); break;
-      case 'Home': go(0); break;
-      case 'End': go(cards.length - 1); break;
+      case 'ArrowLeft': move(-1); break;
+      case 'ArrowRight': move(1); break;
+      case 'Home': move('start'); break;
+      case 'End': move('end'); break;
     }
   });
   if ('ResizeObserver' in window) new ResizeObserver(refresh).observe(track);

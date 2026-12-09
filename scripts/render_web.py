@@ -137,13 +137,19 @@ def _section(section, children=(), reserved=()):
         )
     else:
         items = f'<div class="cards">{items}</div>' if items else ""
-    inner = "".join(_section(child, reserved=reserved) for child in children)
+    header = f'<header class="section-heading"><{heading} id="titulo-{key}">{label}</{heading}></header>'
+    content = legacy_anchor + header + items
+    if key == "formacion" and any(child["id"] == "cursos" for child in children):
+        academic = "".join(_section(child, reserved=reserved) for child in children if child["id"] != "cursos")
+        courses = "".join(_section(child, reserved=reserved) for child in children if child["id"] == "cursos")
+        content = f'<div class="education-layout"><div class="education-main">{content}{academic}</div>{courses}</div>'
+    else:
+        content += "".join(_section(child, reserved=reserved) for child in children)
     return (
         f'<section class="{"subsection" if nested else "section"}" id="{key}" aria-labelledby="titulo-{key}">'
-        f'<div class="{"subsection-inner" if nested else "container"}">{legacy_anchor}'
-        f'<header class="section-heading"><{heading} id="titulo-{key}">{label}</{heading}></header>'
-        f'{items}{inner}</div></section>'
+        f'<div class="{"subsection-inner" if nested else "container"}">{content}</div></section>'
     )
+
 
 
 def render_web(data, root: Path) -> str:
