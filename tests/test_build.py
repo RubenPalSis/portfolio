@@ -151,6 +151,7 @@ class BuildTest(unittest.TestCase):
         sidebar = printed.split("CERTIFICACIONES", 1)[1].split("SOBRE MÍ", 1)[0]
         self.assertIn("Permiso de conducir B y vehículo propio", sidebar)
         self.assertIn("Curso de Entrenador Nivel 1 - Federación Aragonesa de Baloncesto - 2023", sidebar)
+        self.assertLess(sidebar.index("Permiso de conducir B"), sidebar.index("Curso de Entrenador Nivel 1"))
         self.assertNotIn("Ciberseguridad", sidebar)
         education = printed.split("FORMACIÓN", 1)[1]
         self.assertNotIn("CURSOS", printed)

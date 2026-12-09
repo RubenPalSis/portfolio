@@ -201,12 +201,6 @@
           "date": "Septiembre – Octubre 2025"
         },
         {
-          "title": "Curso de Entrenador Nivel 1",
-          "cv_certification": true,
-          "subtitle": "Federación Aragonesa de Baloncesto",
-          "date": "Mayo – Julio 2023"
-        },
-        {
           "title": "Introducción a la tecnología de impresión 3D",
           "subtitle": "Salesianos Colegio Ntra. Sra. del Pilar – INAEM · 40 horas",
           "date": "Junio 2022"
@@ -216,6 +210,12 @@
           "cv_certification": true,
           "subtitle": "Disponibilidad inmediata",
           "description": "Flexibilidad para desplazamientos laborales, reuniones y trabajo presencial en Zaragoza y alrededores."
+        },
+        {
+          "title": "Curso de Entrenador Nivel 1",
+          "cv_certification": true,
+          "subtitle": "Federación Aragonesa de Baloncesto",
+          "date": "Mayo – Julio 2023"
         }
       ]
     },
