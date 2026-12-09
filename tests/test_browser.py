@@ -48,7 +48,7 @@ class BrowserTest(unittest.TestCase):
     def assert_cards_and_assets(self, page):
         projects = page.locator("#proyectos article")
         self.assertEqual(projects.locator("h3").all_text_contents()[:5],
-                         ["GestionaTeam", "BasketStats", "Tapicerías Deluxe", "TermaEbro", "DominicosWeb"])
+                         ["GestionaTeam", "BasketStats", "Tapicerías Deluxe", "TermaEbro", "Baloncesto Dominicos"])
         self.assertTrue(all(card.is_visible() for card in projects.all()))
         self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), page.viewport_size["width"] + 1)
         for image in projects.locator("img").all():

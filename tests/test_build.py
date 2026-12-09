@@ -78,7 +78,7 @@ class BuildTest(unittest.TestCase):
         for output in (site, " ".join(pdf_text(pdf))):
             self.assertNotIn("ZPProyecto Temporal 910", output)
             self.assertNotIn("Descripcion de prueba original ZX910", output)
-            self.assertGreater(output.index(temp_project["title"]), output.index("DominicosWeb"))
+            self.assertGreater(output.index(temp_project["title"]), output.index("Baloncesto Dominicos"))
 
         projects.pop()
         site, pdf = self.regenerate()
@@ -137,7 +137,7 @@ class BuildTest(unittest.TestCase):
             self.assertIn(f'{item["title"]} - {item["project_type"]}', first)
             self.assertIn(item["description"], site)
             self.assertNotIn(item["description"], printed)
-            self.assertEqual(printed.count(item["title"]), 1)
+            self.assertEqual(first.count(f'{item["title"]} - {item["project_type"]}'), 1)
 
     def test_compact_cv_coaching_jobs_and_courses(self):
         sections = {section["id"]: section for section in self.data["sections"]}
@@ -149,7 +149,8 @@ class BuildTest(unittest.TestCase):
         self.assertIn("Entrenador de baloncesto Equipos:", printed)
         self.assertEqual(printed.count("Entrenador de baloncesto"), 1)
         teams = ["Old School Basket", "Baloncesto Dominicos", "Casademont Zaragoza Cantera"]
-        self.assertEqual([printed.index(t) for t in teams], sorted(printed.index(t) for t in teams))
+        coach_block = printed.split("Entrenador de baloncesto Equipos:", 1)[1]
+        self.assertEqual([coach_block.index(t) for t in teams], sorted(coach_block.index(t) for t in teams))
         self.assertNotIn("Old School Basket", site)
         for job in sections["experiencia"]["items"]:
             if summary := job.get("cv_summary"):
@@ -165,7 +166,7 @@ class BuildTest(unittest.TestCase):
             job for job in sections["experiencia"]["items"] if job["title"] != "Dominicos"
         ]
         _, pdf = self.regenerate()
-        self.assertNotIn("Baloncesto Dominicos", " ".join(pdf_text(pdf)))
+        self.assertEqual(" ".join(pdf_text(pdf)).count("Baloncesto Dominicos"), 1)
 
     def test_build_keeps_previous_outputs_if_pdf_fails(self):
         self.regenerate()
