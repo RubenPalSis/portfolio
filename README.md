@@ -12,7 +12,7 @@ La web y el CV descargable se generan juntos a partir de [`data/portfolio.json`]
 
 Habilidades y la descripción y enlaces de Reconocimientos se muestran solo en la web. El CV presenta Proyectos en la columna lateral como «Nombre - Tipo». Al añadir un proyecto, usa `"project_type": "Web"`, `"App"` o `"PWA"`; si no lo indicas, el CV muestra solo el nombre. Si la ficha tiene enlaces, el nombre lleva al primero.
 
-El CV coloca Cursos y certificaciones debajo de Proyectos, con el año cuando hay fecha. En Experiencia, `cv_summary` acorta una ficha solo en el PDF y `cv_coaching` agrupa los clubes: usa `title` para referenciar una ficha de la web o solo `label` para un equipo que se muestra únicamente en el CV.
+En el CV, las fichas marcadas con `"cv_certification": true` aparecen en Certificaciones debajo de Proyectos. Las demás se muestran en Cursos dentro de Formación. Esta separación no cambia su ubicación en la web. Los enlaces de Cursos y Formación siguen en el portfolio, pero no se incluyen en el PDF. En Experiencia, `cv_summary` acorta una ficha solo en el PDF y `cv_coaching` agrupa los clubes: usa `title` para referenciar una ficha de la web o solo `label` para un equipo que se muestra únicamente en el CV.
 
 ## Generar y previsualizar
 

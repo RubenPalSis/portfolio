@@ -31,7 +31,7 @@ MAIN_X = SIDE_WIDTH + 21
 MAIN_RIGHT = 22
 MAIN_WIDTH = WIDTH - MAIN_X - MAIN_RIGHT
 TOP = 29
-BOTTOM = 30
+BOTTOM = 26
 NEXT_LEFT_WIDTH = 242
 NEXT_GUTTER = 28
 NEXT_RIGHT_X = TOP + NEXT_LEFT_WIDTH + NEXT_GUTTER
@@ -49,7 +49,7 @@ LIGHT = colors.HexColor("#c9dcd4")
 DEEP = colors.HexColor("#1a3b32")
 
 AWARD_SECTIONS = {"reconocimientos", "premios"}
-SIDEBAR_SECTIONS = AWARD_SECTIONS | {"proyectos", "cursos", "movilidad"}
+SIDEBAR_SECTIONS = AWARD_SECTIONS | {"proyectos", "certificaciones", "movilidad"}
 
 
 def _cv_experience(section):
@@ -74,7 +74,7 @@ def _cv_experience(section):
 
 
 def _cv_sections(sections):
-    visible = []
+    visible, certifications = [], []
     for section in sections:
         section_id = section["id"]
         if not section["items"] or section_id.split("-", 1)[0] == "habilidades":
@@ -88,6 +88,11 @@ def _cv_sections(sections):
                 {key: item[key] for key in fields if key in item}
                 for item in section["items"]
             ]})
+        elif section_id == "formacion":
+            visible.append({**section, "items": [
+                {key: value for key, value in item.items() if key not in {"links", "images"}}
+                for item in section["items"]
+            ]})
         elif section_id in {"proyectos", "cursos"}:
             items = []
             for item in section["items"]:
@@ -96,15 +101,20 @@ def _cv_sections(sections):
                 else:
                     year = re.search(r"\b[0-9]{4}$", item.get("date", ""))
                     suffix = year.group() if year else item.get("date") or item.get("subtitle")
-                items.append({
-                    "title": item["title"], "links": item.get("links", ()),
+                destination = certifications if section_id == "cursos" and item.get("cv_certification") else items
+                destination.append({
+                    "title": item["title"], "links": item.get("links", ()) if section_id == "proyectos" else (),
                     "compact": True, "suffix": suffix,
                 })
-            visible.append({key: value for key, value in {**section, "items": items}.items() if key != "parent"})
+            if items:
+                title = "Cursos" if section_id == "cursos" else section["title"]
+                visible.append({**section, "title": title, "items": items})
         else:
             visible.append(section)
     # Keep the CV sidebar order independent of the web navigation.
-    sidebar_order = {"proyectos": 1, "cursos": 2}
+    if certifications:
+        visible.append({"id": "certificaciones", "title": "Certificaciones", "items": certifications})
+    sidebar_order = {"proyectos": 1, "certificaciones": 2}
     return sorted(visible, key=lambda section: sidebar_order.get(section["id"], 0))
 
 
@@ -130,7 +140,7 @@ def _typography(dark=False):
         (WHITE, WHITE, LIGHT, LIGHT) if dark
         else (INK, DEEP, MUTED, colors.HexColor("#225b4b"))
     )
-    common = dict(fontName="CVSans", textColor=ink, fontSize=9.6, leading=12.4)
+    common = dict(fontName="CVSans", textColor=ink, fontSize=9.6, leading=11.6)
     body = ParagraphStyle("Body", **common, spaceAfter=2.2, allowWidows=0, allowOrphans=0)
     return {
         "heading": ParagraphStyle(
@@ -145,7 +155,7 @@ def _typography(dark=False):
         ),
         "title": ParagraphStyle(
             "Entry", parent=body, fontName="CVSansBold", textColor=heading,
-            fontSize=10.5, leading=13.5, spaceBefore=4.2, spaceAfter=0.8,
+            fontSize=10.5, leading=13.1, spaceBefore=3, spaceAfter=0.8,
             keepWithNext=True,
         ),
         "meta": ParagraphStyle(
@@ -416,9 +426,9 @@ def build_pdf(data, output, root):
             canvas.drawString(MAIN_X, baseline, line)
             baseline -= name_size + 0.5
         if role is not None:
-            role.drawOn(canvas, MAIN_X, HEIGHT - hero_height + 10)
+            role.drawOn(canvas, MAIN_X, HEIGHT - hero_height + 7)
 
-    first_column_height = HEIGHT - hero_height - 10 - BOTTOM
+    first_column_height = HEIGHT - hero_height - 7 - BOTTOM
     full_width = WIDTH - 2 * TOP
     estimated_height = sum(
         _stack_height([
@@ -458,7 +468,7 @@ def build_pdf(data, output, root):
     document = BaseDocTemplate(str(output), pagesize=A4, allowSplitting=1, invariant=1)
     document.addPageTemplates([
         PageTemplate(
-            id="Inicio", frames=[frame(MAIN_X, MAIN_WIDTH, hero_height + 10)],
+            id="Inicio", frames=[frame(MAIN_X, MAIN_WIDTH, hero_height + 7)],
             onPage=paint_first, autoNextPageTemplate="Continuación",
         ),
         PageTemplate(

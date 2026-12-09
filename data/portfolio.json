@@ -131,6 +131,7 @@
         },
         {
           "title": "Curso de Entrenador Nivel 1",
+          "cv_certification": true,
           "subtitle": "Federación Aragonesa de Baloncesto",
           "date": "2023"
         },
@@ -141,6 +142,7 @@
         },
         {
           "title": "Permiso de conducir B y vehículo propio",
+          "cv_certification": true,
           "subtitle": "Disponibilidad inmediata",
           "description": "Flexibilidad para desplazamientos laborales, reuniones y trabajo presencial en Zaragoza y alrededores."
         }

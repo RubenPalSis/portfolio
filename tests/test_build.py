@@ -144,8 +144,21 @@ class BuildTest(unittest.TestCase):
         site, pdf = self.regenerate()
         self.assertEqual(len(pdf.pages), 1)
         printed, = pdf_text(pdf)
-        self.assertLess(printed.index("PROYECTOS"), printed.index("CURSOS Y CERTIFICACIONES"))
+        self.assertLess(printed.index("PROYECTOS"), printed.index("CERTIFICACIONES"))
         self.assertIn("Ciberseguridad y Hacking Ético - 2026", printed)
+        self.assertNotIn("CURSOS Y CERTIFICACIONES", printed)
+        self.assertNotIn("MOVILIDAD", printed)
+        sidebar = printed.split("CERTIFICACIONES", 1)[1].split("SOBRE MÍ", 1)[0]
+        self.assertIn("Permiso de conducir B y vehículo propio", sidebar)
+        self.assertIn("Curso de Entrenador Nivel 1 - 2023", sidebar)
+        self.assertNotIn("Ciberseguridad", sidebar)
+        education = printed.split("FORMACIÓN", 1)[1]
+        self.assertIn("CURSOS", education)
+        for item in sections["cursos"]["items"]:
+            if not item.get("cv_certification"):
+                self.assertIn(item["title"], education)
+        self.assertEqual(printed.count("Permiso de conducir B y vehículo propio"), 1)
+        self.assertIn("Cursos y certificaciones", site)
         self.assertIn("Entrenador de baloncesto Equipos:", printed)
         self.assertEqual(printed.count("Entrenador de baloncesto"), 1)
         teams = ["Old School Basket", "Baloncesto Dominicos", "Casademont Zaragoza Cantera"]
@@ -167,6 +180,27 @@ class BuildTest(unittest.TestCase):
         ]
         _, pdf = self.regenerate()
         self.assertEqual(" ".join(pdf_text(pdf)).count("Baloncesto Dominicos"), 1)
+
+    def test_training_links_remain_on_the_website_only(self):
+        sections = {section["id"]: section for section in self.data["sections"]}
+        sections["formacion"]["items"][0]["links"] = [
+            {"label": "Enlace de formación de prueba", "url": "https://example.org/formacion"}
+        ]
+        site, pdf = self.regenerate()
+        html = (self.output / "index.html").read_text(encoding="utf-8")
+        uris = {
+            obj.get_object().get("/A", {}).get("/URI")
+            for page in pdf.pages
+            for obj in page.get("/Annots", [])
+        }
+        self.assertIn("https://baloncestodominicos.com/", uris)
+        for section_id in ("cursos", "formacion"):
+            for item in sections[section_id]["items"]:
+                for link in item.get("links", []):
+                    self.assertIn(link["url"], html)
+                    self.assertIn(link["label"], site)
+                    self.assertNotIn(link["label"], " ".join(pdf_text(pdf)))
+                    self.assertFalse(any(uri and uri.endswith(link["url"]) for uri in uris))
 
     def test_build_keeps_previous_outputs_if_pdf_fails(self):
         self.regenerate()
@@ -220,7 +254,8 @@ class BuildTest(unittest.TestCase):
             if section["id"] == "habilidades":
                 continue
             # An overview section that is in the sidebar may be uppercase.
-            title, first = section["title"].casefold(), section["items"][0]["title"].casefold()
+            title = ("Cursos" if section["id"] == "cursos" else section["title"]).casefold()
+            first = section["items"][0]["title"].casefold()
             self.assertTrue(any(title in p.casefold() and first in p.casefold() for p in pages), title)
 
     def test_safe_paths_and_public_files(self):
