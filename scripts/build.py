@@ -100,7 +100,7 @@ def load_content(path, root=ROOT):
     ids = set()
     sections = []
     for section in array(data["sections"], "sections"):
-        object_fields(section, set(), {"id", "title", "items"})
+        object_fields(section, {"parent"}, {"id", "title", "items"})
         section_id = string(section["id"], "id")
         if not re.fullmatch(r"[a-z][a-z0-9-]*", section_id) or section_id in ids or section_id in {"inicio", "contacto", "sobre-mi"}:
             raise ValueError(f"ID de sección inválido, reservado o duplicado: {section_id}")
@@ -120,9 +120,23 @@ def load_content(path, root=ROOT):
             clean["links"] = links(item.get("links", []))
             clean["images"] = [picture(v) for v in array(item.get("images", []), "images")]
             items.append(clean)
-        if items:
-            sections.append({"id": section_id, "title": title, "items": items})
-    return {"profile": profile, "sections": sections}, assets
+        normalized = {"id": section_id, "title": title, "items": items}
+        if "parent" in section:
+            normalized["parent"] = string(section["parent"], "parent")
+        sections.append(normalized)
+
+    parents = {s["id"] for s in sections if "parent" not in s}
+    for section in sections:
+        if "parent" in section and section["parent"] not in parents:
+            raise ValueError(f"{section['id']}: la sección padre debe existir y no estar anidada")
+    grouped = []
+    for section in sections:
+        if "parent" in section:
+            continue
+        children = [s for s in sections if s.get("parent") == section["id"] and s["items"]]
+        if section["items"] or children:
+            grouped.extend([section, *children])
+    return {"profile": profile, "sections": grouped}, assets
 
 
 def validate_pdf(path):

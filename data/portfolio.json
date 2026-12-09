@@ -93,6 +93,51 @@
       ]
     },
     {
+      "id": "cursos",
+      "parent": "formacion",
+      "title": "Cursos y certificaciones",
+      "items": [
+        {
+          "title": "Ciberseguridad y Hacking Ético",
+          "subtitle": "BIG school · 6 horas",
+          "date": "Abril 2026",
+          "links": [{ "label": "Ver certificado de Ciberseguridad", "url": "img/PR_Ciberseguridad.pdf" }]
+        },
+        {
+          "title": "Excel",
+          "subtitle": "Santander Open Academy · 8 horas",
+          "date": "Abril 2026",
+          "links": [{ "label": "Ver certificado de Excel", "url": "img/PR_Excel.pdf" }]
+        },
+        {
+          "title": "Iniciación al desarrollo con IA",
+          "subtitle": "BIG school · 6 horas",
+          "date": "Marzo 2026",
+          "links": [{ "label": "Ver certificado de Desarrollo con IA", "url": "img/PR_DesarrolloIA.jpg" }]
+        },
+        {
+          "title": "Excel Avanzado",
+          "subtitle": "Academia Piquer – INAEM · 100 horas",
+          "date": "Septiembre – Octubre 2025"
+        },
+        {
+          "title": "Curso de Entrenador Nivel 1",
+          "subtitle": "Federación Aragonesa de Baloncesto",
+          "date": "2023"
+        },
+        {
+          "title": "Introducción a la tecnología de impresión 3D",
+          "subtitle": "Salesianos Colegio Ntra. Sra. del Pilar – INAEM · 40 horas",
+          "date": "Junio 2022"
+        },
+        {
+          "title": "Permiso de conducir B y vehículo propio",
+          "subtitle": "Disponibilidad inmediata",
+          "description": "Flexibilidad para desplazamientos laborales, reuniones y trabajo presencial en Zaragoza y alrededores."
+        }
+      ]
+    },
+    {
       "id": "proyectos",
       "title": "Proyectos",
       "items": [
@@ -152,51 +197,8 @@
           "description": "Portal informativo para Dominicos Zaragoza, centrado en la actividad de baloncesto del club.",
           "details": ["Desarrollé páginas para consultar información, actividades y servicios del club desde el navegador."],
           "technologies": ["HTML", "CSS", "JavaScript"],
-          "images": [{ "src": "img/Web3.png", "alt": "Captura de la portada de DominicosWeb" }]
-        }
-      ]
-    },
-    {
-      "id": "cursos",
-      "title": "Cursos y certificaciones",
-      "items": [
-        {
-          "title": "Ciberseguridad y Hacking Ético",
-          "subtitle": "BIG school · 6 horas",
-          "date": "Abril 2026",
-          "links": [{ "label": "Ver certificado de Ciberseguridad", "url": "img/PR_Ciberseguridad.pdf" }]
-        },
-        {
-          "title": "Excel",
-          "subtitle": "Santander Open Academy · 8 horas",
-          "date": "Abril 2026",
-          "links": [{ "label": "Ver certificado de Excel", "url": "img/PR_Excel.pdf" }]
-        },
-        {
-          "title": "Iniciación al desarrollo con IA",
-          "subtitle": "BIG school · 6 horas",
-          "date": "Marzo 2026",
-          "links": [{ "label": "Ver certificado de Desarrollo con IA", "url": "img/PR_DesarrolloIA.jpg" }]
-        },
-        {
-          "title": "Excel Avanzado",
-          "subtitle": "Academia Piquer – INAEM · 100 horas",
-          "date": "Septiembre – Octubre 2025"
-        },
-        {
-          "title": "Curso de Entrenador Nivel 1",
-          "subtitle": "Federación Aragonesa de Baloncesto",
-          "date": "2023"
-        },
-        {
-          "title": "Introducción a la tecnología de impresión 3D",
-          "subtitle": "Salesianos Colegio Ntra. Sra. del Pilar – INAEM · 40 horas",
-          "date": "Junio 2022"
-        },
-        {
-          "title": "Permiso de conducir B y vehículo propio",
-          "subtitle": "Disponibilidad inmediata",
-          "description": "Flexibilidad para desplazamientos laborales, reuniones y trabajo presencial en Zaragoza y alrededores."
+          "links": [{ "label": "Visitar Baloncesto Dominicos", "url": "https://baloncestodominicos.com/" }],
+          "images": [{ "src": "img/dominicos-portada.jpg", "alt": "Portada de Baloncesto Dominicos Zaragoza, con el nombre del club en blanco y rojo" }]
         }
       ]
     },

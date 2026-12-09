@@ -83,11 +83,20 @@ class BuildTest(unittest.TestCase):
         site, pdf = self.regenerate()
         for output in (site, " ".join(pdf_text(pdf))):
             self.assertLess(output.index("ZierzoWare"), output.index("Grado Superior en Desarrollo"))
-            self.assertLess(output.index("Grado Superior en Desarrollo"), output.index("GestionaTeam"))
-            self.assertLess(output.index("DominicosWeb"), output.index("Permiso de conducir B y vehículo propio"))
+            self.assertLess(output.index("Grado Superior en Desarrollo"), output.index("Ciberseguridad y Hacking Ético"))
+            self.assertLess(output.index("Permiso de conducir B y vehículo propio"), output.index("GestionaTeam"))
             self.assertEqual(output.count("Permiso de conducir B y vehículo propio"), 1)
         html = (self.output / "index.html").read_text(encoding="utf-8")
-        self.assertIn("Permiso de conducir B y vehículo propio", html.split('id="cursos"',1)[1].split('</section>',1)[0])
+        training = html.split('<section class="section" id="formacion"', 1)[1].split('<section class="section" id="proyectos"', 1)[0]
+        self.assertIn('id="cursos"', training)
+        self.assertIn("Permiso de conducir B y vehículo propio", training)
+        self.assertIn("https://baloncestodominicos.com/", html)
+        self.assertTrue((self.output / "img/dominicos-portada.jpg").is_file())
+        self.assertIn("https://baloncestodominicos.com/", [
+            obj.get_object().get("/A", {}).get("/URI")
+            for page in pdf.pages
+            for obj in page.get("/Annots", [])
+        ])
 
     def test_build_keeps_previous_outputs_if_pdf_fails(self):
         self.regenerate()

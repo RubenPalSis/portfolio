@@ -5,7 +5,7 @@ import unittest
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -83,6 +83,35 @@ class BrowserTest(unittest.TestCase):
         response = page.request.get(self.base + "CV_Ruben_Palacio.pdf")
         self.assertTrue(response.ok)
         self.assertIn("application/pdf", response.headers["content-type"])
+
+    def test_projects_selector_and_dominicos_portada(self):
+        for width in (360, 1320):
+            page = self.page(width, 900, reduced_motion="reduce")
+            track = page.locator("#project-track")
+            previous = page.get_by_role("button", name="Proyecto anterior")
+            next_project = page.get_by_role("button", name="Proyecto siguiente")
+            counter = page.locator(".project-count")
+            counter.wait_for(state="visible")
+            self.assertEqual(counter.inner_text(), "1 / 5")
+            self.assertEqual(previous.get_attribute("aria-disabled"), "true")
+            next_project.click()
+            page.wait_for_function("document.querySelector('.project-count').textContent === '2 / 5'")
+            track.press("End")
+            page.wait_for_function("document.querySelector('.project-count').textContent === '5 / 5'")
+            self.assertEqual(next_project.get_attribute("aria-disabled"), "true")
+            photo = page.get_by_role("link", name="Ampliar: Portada de Baloncesto Dominicos Zaragoza, con el nombre del club en blanco y rojo")
+            photo.locator("img").evaluate("el => el.decode()")
+            self.assertIn("dominicos-portada.jpg", photo.get_attribute("href"))
+            photo.press("Enter")
+            self.assertTrue(page.get_by_role("dialog").is_visible())
+            page.keyboard.press("Escape")
+            expect(page.get_by_role("dialog")).to_be_hidden()
+            expect(photo).to_be_focused()
+            track.press("ArrowLeft")
+            page.wait_for_function("document.querySelector('.project-count').textContent === '4 / 5'")
+            previous.click()
+            page.wait_for_function("document.querySelector('.project-count').textContent === '3 / 5'")
+            self.assertTrue(page.locator("#formacion #cursos").count() == 1)
 
     def test_desktop_and_without_javascript(self):
         page = self.page(1440, 900, java_script_enabled=False)
