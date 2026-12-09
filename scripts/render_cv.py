@@ -219,25 +219,6 @@ def _section_story(section, styles):
     return story
 
 
-def _sidebar_entry(item, style):
-    # The source CV uses run-in labels for its short skill categories. Fit
-    # their info in the sidebar without sacrificing the uniform reading size.
-    inline = item.get("description") and not any(
-        item.get(key) for key in ("subtitle", "date", "details", "technologies", "links", "images")
-    )
-    if inline:
-        heading = escape(item["title"])
-        description = escape(item["description"])
-        title_size = style["title"].fontSize
-        paragraph = Paragraph(
-            f'<font size="{title_size}"><b>{heading}:</b></font> {description}',
-            style["body"],
-        )
-        paragraph.spaceAfter = 4
-        return [paragraph]
-    return _item_blocks(item, style)
-
-
 def _sidebar_content(profile, sections, available_height, styles):
     """Keep complete sidebar groups; overflow continues in the main story."""
     contacts = []
@@ -268,10 +249,8 @@ def _sidebar_content(profile, sections, available_height, styles):
             remaining.append(section)
             continue
         group = [_SectionHeading(section["title"], styles["heading"], ACCENT)]
-        skill_categories = section["id"].startswith("habilidades")
-        make_blocks = _sidebar_entry if skill_categories else _item_blocks
         for item in section["items"]:
-            group.extend(make_blocks(item, styles))
+            group.extend(_item_blocks(item, styles))
         candidate = [*side, *group]
         if _stack_height(candidate, SIDE_WIDTH - SIDE_MARGIN * 2) <= available_height:
             side = candidate
@@ -281,7 +260,7 @@ def _sidebar_content(profile, sections, available_height, styles):
             heading = group[0]
             visible = [heading]
             for i, item in enumerate(section["items"]):
-                new = [*visible, *make_blocks(item, styles)]
+                new = [*visible, *_item_blocks(item, styles)]
                 if _stack_height([*side, *new], SIDE_WIDTH - SIDE_MARGIN * 2) > available_height:
                     if i:
                         side.extend(visible)
@@ -329,6 +308,18 @@ def build_pdf(data, output, root):
     _register_fonts()
     profile = data["profile"]
     sections = [section for section in data.get("sections", ()) if section["items"]]
+    # The website keeps the full descriptions; the CV only omits the
+    # description field in these sections, including any overflow pages.
+    sections = [
+        {**section, "items": [
+            {key: value for key, value in item.items() if key != "description"}
+            for item in section["items"]
+        ]}
+        if section["id"] in {"reconocimientos", "premios"}
+        or section["id"].split("-", 1)[0] == "habilidades"
+        else section
+        for section in sections
+    ]
     styles, sidebar_styles = _typography(), _typography(dark=True)
     photo = _photo(root, profile["photo"]) if profile.get("photo") else None
     photo_size = 137 if photo else 0

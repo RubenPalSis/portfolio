@@ -10,6 +10,8 @@ La web y el CV descargable se generan juntos a partir de [`data/portfolio.json`]
 - Usa `https://` para webs externas. Añade capturas y documentos aptos para publicación en `img/`, y enlázalos como `img/archivo.ext` respetando las mayúsculas. Cada imagen necesita texto alternativo. Solo se publican los recursos referenciados, el icono del sitio y la verificación de Google. El CV muestra los enlaces a las capturas, sin incluir las galerías como imágenes.
 - Todo lo que añadas aquí será público tras publicar. No subas documentos con DNI, direcciones privadas, datos de terceros ni capturas de paneles privados.
 
+Las descripciones de Reconocimientos y Habilidades se muestran solo en la web. El CV conserva los títulos y los demás campos de esas secciones.
+
 ## Generar y previsualizar
 
 Se necesita Python 3.12 (o una versión compatible con las dependencias).

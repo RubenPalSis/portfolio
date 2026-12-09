@@ -98,6 +98,24 @@ class BuildTest(unittest.TestCase):
             for obj in page.get("/Annots", [])
         ])
 
+    def test_recognition_and_skill_descriptions_are_web_only(self):
+        sections = {section["id"]: section for section in self.data["sections"]}
+        for number in range(25):
+            sections["habilidades"]["items"].append({
+                "title": f"Competencia de prueba {number:02}",
+                "description": f"Descripción exclusiva web {number:02}",
+            })
+        site, pdf = self.regenerate()
+        printed = " ".join(pdf_text(pdf))
+        self.assertIn("Competencia de prueba 24", " ".join(pdf_text(pdf)[1:]))
+        for section_id in ("reconocimientos", "habilidades"):
+            for item in sections[section_id]["items"]:
+                self.assertBoth(site, pdf, item["title"])
+                if description := item.get("description"):
+                    self.assertIn(description, site)
+                    self.assertNotIn(description, printed)
+        self.assertBoth(site, pdf, sections["proyectos"]["items"][0]["description"])
+
     def test_build_keeps_previous_outputs_if_pdf_fails(self):
         self.regenerate()
         before = {name: (self.output / name).read_bytes() for name in ("index.html", CV_NAME)}
