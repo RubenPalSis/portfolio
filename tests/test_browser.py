@@ -87,17 +87,19 @@ class BrowserTest(unittest.TestCase):
     def test_projects_selector_and_dominicos_portada(self):
         for width in (360, 1320):
             page = self.page(width, 900, reduced_motion="reduce")
-            track = page.locator("#project-track")
+            track = page.locator("#proyectos-selector")
             previous = page.get_by_role("button", name="Proyecto anterior")
             next_project = page.get_by_role("button", name="Proyecto siguiente")
-            counter = page.locator(".project-count")
+            counter = page.locator("#proyectos .carousel-count")
             counter.wait_for(state="visible")
             self.assertEqual(counter.inner_text(), "1 / 5")
             self.assertEqual(previous.get_attribute("aria-disabled"), "true")
             next_project.click()
-            page.wait_for_function("document.querySelector('.project-count').textContent === '2 / 5'")
+            page.wait_for_function("document.querySelector('#proyectos .carousel-count').textContent === '2 / 5'")
+            previous.click()
+            expect(counter).to_have_text("1 / 5")
             track.press("End")
-            page.wait_for_function("document.querySelector('.project-count').textContent === '5 / 5'")
+            page.wait_for_function("document.querySelector('#proyectos .carousel-count').textContent === '5 / 5'")
             self.assertEqual(next_project.get_attribute("aria-disabled"), "true")
             photo = page.get_by_role("link", name="Ampliar: Portada de Baloncesto Dominicos Zaragoza, con el nombre del club en blanco y rojo")
             photo.locator("img").evaluate("el => el.decode()")
@@ -108,10 +110,39 @@ class BrowserTest(unittest.TestCase):
             expect(page.get_by_role("dialog")).to_be_hidden()
             expect(photo).to_be_focused()
             track.press("ArrowLeft")
-            page.wait_for_function("document.querySelector('.project-count').textContent === '4 / 5'")
-            previous.click()
-            page.wait_for_function("document.querySelector('.project-count').textContent === '3 / 5'")
+            page.wait_for_function("document.querySelector('#proyectos .carousel-count').textContent === '4 / 5'")
             self.assertTrue(page.locator("#formacion #cursos").count() == 1)
+
+    def test_course_selector_is_independent_and_reaches_every_course(self):
+        for width in (360, 1320):
+            with self.subTest(width=width):
+                page = self.page(width, 900, reduced_motion="reduce", has_touch=width == 360)
+                courses = page.locator("#cursos")
+                track = courses.locator("#cursos-selector")
+                counter = courses.locator(".carousel-count")
+                previous = courses.get_by_role("button", name="Curso anterior")
+                following = courses.get_by_role("button", name="Curso siguiente")
+                self.assertEqual(following.get_attribute("aria-controls"), "cursos-selector")
+                expect(previous).to_have_attribute("aria-disabled", "true")
+                expect(counter).to_have_text("1 / 18")
+                for index in range(2, 19):
+                    following.click()
+                    expect(counter).to_have_text(f"{index} / 18")
+                    card = track.locator("article").nth(index - 1)
+                    self.assertTrue(card.evaluate(
+                        """el => Math.abs(el.getBoundingClientRect().left -
+                        el.parentElement.getBoundingClientRect().left) < 3"""
+                    ))
+                expect(following).to_have_attribute("aria-disabled", "true")
+                previous.press("Enter")
+                expect(counter).to_have_text("17 / 18")
+                track.press("Home")
+                expect(counter).to_have_text("1 / 18")
+                track.press("ArrowRight")
+                expect(counter).to_have_text("2 / 18")
+                expect(page.locator("#proyectos .carousel-count")).to_have_text("1 / 5")
+                expect(page.locator("#certificaciones .carousel-controls")).to_have_count(0)
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width + 1)
 
     def test_web_certifications_and_coaching(self):
         for width in (360, 1320):
@@ -125,6 +156,8 @@ class BrowserTest(unittest.TestCase):
                 ["Permiso de conducir B y vehículo propio", "Curso de Entrenador Nivel 1"],
             )
             expect(page.locator("#cursos article")).to_have_count(18)
+            expect(page.locator("#cursos .carousel-controls")).to_be_hidden()
+            expect(page.locator("#cursos-selector")).not_to_have_class("carousel-track")
             expect(page.locator("#cursos").get_by_role("link", name="Ver certificado de Excel")).to_be_visible()
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width + 1)
 

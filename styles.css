@@ -136,8 +136,8 @@ a, button { -webkit-tap-highlight-color: transparent; }
   align-items: start;
   gap: 1rem;
 }
-#proyectos .cards:not(.project-track) { grid-template-columns: minmax(0, 1fr); }
-.project-track {
+#proyectos .cards:not(.carousel-track) { grid-template-columns: minmax(0, 1fr); }
+.carousel-track {
   display: grid;
   grid-template-columns: none;
   grid-auto-flow: column;
@@ -150,15 +150,16 @@ a, button { -webkit-tap-highlight-color: transparent; }
   scrollbar-color: var(--border) transparent;
   padding: .25rem .075rem .9rem;
 }
-.project-track > article { scroll-snap-align: start; scroll-margin-left: .075rem; }
-.project-controls {
+#cursos .carousel-track, #cursos .carousel-controls { max-width: 36rem; margin-inline: auto; }
+.carousel-track > article { scroll-snap-align: start; scroll-margin-left: .075rem; }
+.carousel-controls {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: .8rem;
   margin: -1rem 0 1rem;
 }
-.project-controls button {
+.carousel-controls button {
   min-width: 2.85rem;
   min-height: 2.85rem;
   border: 1px solid var(--border);
@@ -168,9 +169,9 @@ a, button { -webkit-tap-highlight-color: transparent; }
   font-size: 1.3rem;
   cursor: pointer;
 }
-.project-controls button:hover:not([aria-disabled="true"]) { background: var(--tint); }
-.project-controls button[aria-disabled="true"] { opacity: .44; cursor: default; }
-.project-count { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; color: var(--secondary); }
+.carousel-controls button:hover:not([aria-disabled="true"]) { background: var(--tint); }
+.carousel-controls button[aria-disabled="true"] { opacity: .44; cursor: default; }
+.carousel-count { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; color: var(--secondary); }
 .subsection { margin-top: clamp(2.2rem, 5vw, 3.8rem); }
 .subsection .section-heading h3 { font-size: clamp(1.3rem, 3vw, 2rem); }
 @media (min-width: 54rem) {
@@ -192,7 +193,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   border-top: .22rem solid var(--accent);
   text-align: center;
 }
-:is(#cursos, #certificaciones) .cards {
+:is(#cursos, #certificaciones) .cards:not(.carousel-track) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   align-items: stretch;
 }
@@ -337,7 +338,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .hero { min-height: auto; flex-direction: column; align-items: center; text-align: center; gap: 1.7rem; padding-block: 2.4rem 3.2rem; }
   .hero-image { width: min(70%, 17.5rem); margin-left: 0; }
   .hero-buttons { justify-content: center; }
-  :is(#cursos, #certificaciones) .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  :is(#cursos, #certificaciones) .cards:not(.carousel-track) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
   #cursos .card-content { padding-inline: .75rem; }
 }
 

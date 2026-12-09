@@ -116,22 +116,20 @@ function initGallery() {
   });
 }
 
-function initProjects() {
-  const track = document.querySelector('#project-track');
-  const controls = document.querySelector('.project-controls');
-  if (!track || !controls) return;
-  const cards = Array.from(track.querySelectorAll('article'));
-  if (cards.length < 2) return;
-  const previous = controls.querySelector('[data-project="-1"]');
-  const next = controls.querySelector('[data-project="1"]');
-  const count = controls.querySelector('.project-count');
+function initCarousel(track) {
+  const controls = track.previousElementSibling;
+  const cards = Array.from(track.children);
+  const previous = controls.querySelector('[data-step="-1"]');
+  const next = controls.querySelector('[data-step="1"]');
+  const count = controls.querySelector('.carousel-count');
+  track.classList.add('carousel-track');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let active = 0;
 
   const leftOf = (card) => card.getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
+  const visibleIndex = () => cards.reduce((best, card, i) =>
+    Math.abs(leftOf(card) - track.scrollLeft) < Math.abs(leftOf(cards[best]) - track.scrollLeft) ? i : best, 0);
   function refresh() {
-    active = cards.reduce((best, card, i) =>
-      Math.abs(leftOf(card) - track.scrollLeft) < Math.abs(leftOf(cards[best]) - track.scrollLeft) ? i : best, 0);
+    const active = visibleIndex();
     previous.setAttribute('aria-disabled', String(active === 0));
     next.setAttribute('aria-disabled', String(active === cards.length - 1));
     const label = `${active + 1} / ${cards.length}`;
@@ -143,20 +141,21 @@ function initProjects() {
     track.scrollTo({left: leftOf(cards[index]), behavior: reduced.matches ? 'instant' : 'smooth'});
   }
 
-  previous.addEventListener('click', () => go(active - 1));
-  next.addEventListener('click', () => go(active + 1));
+  previous.addEventListener('click', () => go(visibleIndex() - 1));
+  next.addEventListener('click', () => go(visibleIndex() + 1));
   track.addEventListener('scroll', refresh, {passive: true});
   track.addEventListener('keydown', (event) => {
     if (event.target !== track || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
     switch (event.key) {
-      case 'ArrowLeft': go(active - 1); break;
-      case 'ArrowRight': go(active + 1); break;
+      case 'ArrowLeft': go(visibleIndex() - 1); break;
+      case 'ArrowRight': go(visibleIndex() + 1); break;
       case 'Home': go(0); break;
       case 'End': go(cards.length - 1); break;
     }
   });
-  new ResizeObserver(refresh).observe(track);
+  if ('ResizeObserver' in window) new ResizeObserver(refresh).observe(track);
+  else window.addEventListener('resize', refresh);
   refresh();
   controls.hidden = false;
 }
@@ -164,4 +163,4 @@ function initProjects() {
 initNavigation();
 initTheme();
 initGallery();
-initProjects();
+document.querySelectorAll('[data-carousel-track]').forEach(initCarousel);
