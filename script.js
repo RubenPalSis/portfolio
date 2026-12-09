@@ -124,12 +124,12 @@ function initCarousel(track) {
   const count = controls.querySelector('.carousel-count');
   track.classList.add('carousel-track');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let active = 0;
 
   const leftOf = (card) => card.getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
+  const visibleIndex = () => cards.reduce((best, card, i) =>
+    Math.abs(leftOf(card) - track.scrollLeft) < Math.abs(leftOf(cards[best]) - track.scrollLeft) ? i : best, 0);
   function refresh() {
-    active = cards.reduce((best, card, i) =>
-      Math.abs(leftOf(card) - track.scrollLeft) < Math.abs(leftOf(cards[best]) - track.scrollLeft) ? i : best, 0);
+    const active = visibleIndex();
     previous.setAttribute('aria-disabled', String(active === 0));
     next.setAttribute('aria-disabled', String(active === cards.length - 1));
     const label = `${active + 1} / ${cards.length}`;
@@ -141,15 +141,15 @@ function initCarousel(track) {
     track.scrollTo({left: leftOf(cards[index]), behavior: reduced.matches ? 'instant' : 'smooth'});
   }
 
-  previous.addEventListener('click', () => go(active - 1));
-  next.addEventListener('click', () => go(active + 1));
+  previous.addEventListener('click', () => go(visibleIndex() - 1));
+  next.addEventListener('click', () => go(visibleIndex() + 1));
   track.addEventListener('scroll', refresh, {passive: true});
   track.addEventListener('keydown', (event) => {
     if (event.target !== track || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
     switch (event.key) {
-      case 'ArrowLeft': go(active - 1); break;
-      case 'ArrowRight': go(active + 1); break;
+      case 'ArrowLeft': go(visibleIndex() - 1); break;
+      case 'ArrowRight': go(visibleIndex() + 1); break;
       case 'Home': go(0); break;
       case 'End': go(cards.length - 1); break;
     }

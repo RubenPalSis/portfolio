@@ -96,6 +96,8 @@ class BrowserTest(unittest.TestCase):
             self.assertEqual(previous.get_attribute("aria-disabled"), "true")
             next_project.click()
             page.wait_for_function("document.querySelector('#proyectos .carousel-count').textContent === '2 / 5'")
+            previous.click()
+            expect(counter).to_have_text("1 / 5")
             track.press("End")
             page.wait_for_function("document.querySelector('#proyectos .carousel-count').textContent === '5 / 5'")
             self.assertEqual(next_project.get_attribute("aria-disabled"), "true")
@@ -109,8 +111,6 @@ class BrowserTest(unittest.TestCase):
             expect(photo).to_be_focused()
             track.press("ArrowLeft")
             page.wait_for_function("document.querySelector('#proyectos .carousel-count').textContent === '4 / 5'")
-            previous.click()
-            page.wait_for_function("document.querySelector('#proyectos .carousel-count').textContent === '3 / 5'")
             self.assertTrue(page.locator("#formacion #cursos").count() == 1)
 
     def test_course_selector_is_independent_and_reaches_every_course(self):
