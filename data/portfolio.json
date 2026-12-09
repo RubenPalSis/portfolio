@@ -131,7 +131,7 @@
         },
         {
           "title": "Curso de Entrenador Nivel 1",
-          "cv_certification": true,
+          "cv_show_provider": true,
           "subtitle": "Federación Aragonesa de Baloncesto",
           "date": "2023"
         },

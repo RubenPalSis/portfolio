@@ -108,17 +108,18 @@ def load_content(path, root=ROOT):
         title = string(section["title"], "title")
         items = []
         for item in array(section["items"], "items"):
-            object_fields(item, {"subtitle", "date", "description", "cv_summary", "cv_certification", "project_type", "details", "technologies", "links", "images"}, {"title"})
+            object_fields(item, {"subtitle", "date", "description", "cv_summary", "cv_certification", "cv_show_provider", "project_type", "details", "technologies", "links", "images"}, {"title"})
             clean = {"title": string(item["title"], "title")}
             for key in ("subtitle", "date", "description", "cv_summary"):
                 if key in item:
                     value = string(item[key], key, optional=True)
                     if value:
                         clean[key] = value
-            if "cv_certification" in item:
-                if section_id != "cursos" or not isinstance(item["cv_certification"], bool):
-                    raise ValueError("cv_certification debe ser booleano y solo se admite en Cursos")
-                clean["cv_certification"] = item["cv_certification"]
+            for flag in ("cv_certification", "cv_show_provider"):
+                if flag in item:
+                    if section_id != "cursos" or not isinstance(item[flag], bool):
+                        raise ValueError(f"{flag} debe ser booleano y solo se admite en Cursos")
+                    clean[flag] = item[flag]
             if "project_type" in item:
                 kind = string(item["project_type"], "project_type")
                 if section_id != "proyectos" or kind not in {"Web", "App", "PWA"}:

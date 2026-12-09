@@ -150,10 +150,11 @@ class BuildTest(unittest.TestCase):
         self.assertNotIn("MOVILIDAD", printed)
         sidebar = printed.split("CERTIFICACIONES", 1)[1].split("SOBRE MÍ", 1)[0]
         self.assertIn("Permiso de conducir B y vehículo propio", sidebar)
-        self.assertIn("Curso de Entrenador Nivel 1 - 2023", sidebar)
+        self.assertNotIn("Curso de Entrenador Nivel 1", sidebar)
         self.assertNotIn("Ciberseguridad", sidebar)
         education = printed.split("FORMACIÓN", 1)[1]
         self.assertIn("CURSOS", education)
+        self.assertIn("Curso de Entrenador Nivel 1 - 2023 Federación Aragonesa de Baloncesto", education)
         for item in sections["cursos"]["items"]:
             if not item.get("cv_certification"):
                 self.assertIn(item["title"], education)

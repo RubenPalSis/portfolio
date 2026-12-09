@@ -100,11 +100,13 @@ def _cv_sections(sections):
                     suffix = item.get("project_type")
                 else:
                     year = re.search(r"\b[0-9]{4}$", item.get("date", ""))
-                    suffix = year.group() if year else item.get("date") or item.get("subtitle")
+                    suffix = year.group() if year else item.get("date")
+                    suffix = suffix or item.get("subtitle")
                 destination = certifications if section_id == "cursos" and item.get("cv_certification") else items
                 destination.append({
                     "title": item["title"], "links": item.get("links", ()) if section_id == "proyectos" else (),
                     "compact": True, "suffix": suffix,
+                    "provider": item.get("subtitle") if item.get("cv_show_provider") else None,
                 })
             if items:
                 title = "Cursos" if section_id == "cursos" else section["title"]
@@ -145,7 +147,7 @@ def _typography(dark=False):
     return {
         "heading": ParagraphStyle(
             "Section", parent=body, fontName="CVDisplay", textColor=heading,
-            fontSize=18.5, leading=22.5, spaceBefore=10, spaceAfter=5,
+            fontSize=18.5, leading=22.5, spaceBefore=8, spaceAfter=5,
             keepWithNext=True,
         ),
         "subheading": ParagraphStyle(
@@ -157,6 +159,10 @@ def _typography(dark=False):
             "Entry", parent=body, fontName="CVSansBold", textColor=heading,
             fontSize=10.5, leading=13.1, spaceBefore=3, spaceAfter=0.8,
             keepWithNext=True,
+        ),
+        "compact_title": ParagraphStyle(
+            "CompactEntry", parent=body, fontName="CVSansBold", textColor=heading,
+            fontSize=10.5, leading=13.1, spaceBefore=0.6, spaceAfter=0.4,
         ),
         "meta": ParagraphStyle(
             "Meta", parent=body, textColor=meta, spaceAfter=2.6,
@@ -220,7 +226,9 @@ def _item_blocks(item, styles):
         kind = item.get("suffix")
         if kind:
             caption += f' <font name="CVSans" color="{styles["meta"].textColor.hexval()}">- {escape(kind)}</font>'
-        block = Paragraph(caption, styles["title"])
+        if provider := item.get("provider"):
+            caption += f'<br/><font name="CVSans" color="{styles["meta"].textColor.hexval()}">{escape(provider)}</font>'
+        block = Paragraph(caption, styles["compact_title"])
         block.keepWithNext = False
         return [block]
     blocks = [_p(item["title"], styles["title"])]
@@ -396,7 +404,7 @@ def build_pdf(data, output, root):
     name_size = min(39, MAIN_WIDTH / max(1, width_at_one))
     role = _p(profile["title"], styles["header_role"]) if profile.get("title") else None
     role_height = role.wrap(MAIN_WIDTH, HEIGHT)[1] if role is not None else 0
-    hero_height = 26 + len(name_lines) * (name_size + 0.5) + (role_height + 3 if role else 0)
+    hero_height = 22 + len(name_lines) * (name_size + 0.5) + (role_height + 3 if role else 0)
 
     def paint_first(canvas, _doc):
         canvas.setTitle(f'CV - {profile["name"]}')
