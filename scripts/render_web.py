@@ -124,15 +124,16 @@ def _section(section, children=(), reserved=()):
         f'<span id="{slug}" class="legacy-anchor" aria-hidden="true"></span>'
         for slug in aliases if slug not in reserved
     )
-    if key == "proyectos" and len(section["items"]) > 1:
+    carousel = {"proyectos": "Proyecto", "cursos": "Curso"}.get(key)
+    if carousel and len(section["items"]) > 1:
+        track_id = f"{key}-selector"
         items = (
-            '<div class="project-controls" hidden aria-label="Selector de proyectos">'
-            '<button type="button" aria-controls="project-track" aria-label="Proyecto anterior" data-project="-1">←</button>'
-            '<span class="project-count" role="status" aria-atomic="true"></span>'
-            '<button type="button" aria-controls="project-track" aria-label="Proyecto siguiente" data-project="1">→</button></div>'
-            '<div class="cards project-track" id="project-track" tabindex="0" role="region" '
-            'aria-label="Proyectos, usa las flechas izquierda y derecha">'
-            + items + '</div>'
+            f'<div class="carousel-controls" hidden role="group" aria-label="Selector de {label.lower()}">'
+            f'<button type="button" aria-controls="{track_id}" aria-label="{carousel} anterior" data-step="-1">←</button>'
+            '<span class="carousel-count" role="status" aria-atomic="true"></span>'
+            f'<button type="button" aria-controls="{track_id}" aria-label="{carousel} siguiente" data-step="1">→</button></div>'
+            f'<div class="cards" id="{track_id}" data-carousel-track tabindex="0" role="region" '
+            f'aria-label="{label}, usa las flechas izquierda y derecha">{items}</div>'
         )
     else:
         items = f'<div class="cards">{items}</div>' if items else ""
