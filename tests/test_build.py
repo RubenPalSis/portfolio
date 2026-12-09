@@ -155,9 +155,18 @@ class BuildTest(unittest.TestCase):
         education = printed.split("FORMACIÓN", 1)[1]
         self.assertIn("CURSOS", education)
         self.assertIn("Curso de Entrenador Nivel 1 - 2023 Federación Aragonesa de Baloncesto", education)
-        for item in sections["cursos"]["items"]:
-            if not item.get("cv_certification"):
+        courses = sections["cursos"]["items"]
+        for item in courses:
+            self.assertIn(item["title"], site)
+            if item.get("cv_featured"):
                 self.assertIn(item["title"], education)
+            elif not item.get("cv_certification"):
+                self.assertNotIn(item["title"] + " - ", printed)
+        anthropic = [item["title"] for item in courses if item.get("subtitle") == "Anthropic"]
+        self.assertEqual(len(anthropic), 13)
+        self.assertEqual(len(set(anthropic)), len(anthropic))
+        self.assertIn("Building with the Claude API - 2026", education)
+        self.assertNotIn("AI Fluency for Educators", education)
         self.assertEqual(printed.count("Permiso de conducir B y vehículo propio"), 1)
         self.assertIn("Cursos y certificaciones", site)
         self.assertIn("Entrenador de baloncesto · Desde septiembre de 2022 Equipos:", printed)

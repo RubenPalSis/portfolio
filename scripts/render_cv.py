@@ -96,6 +96,8 @@ def _cv_sections(sections):
         elif section_id in {"proyectos", "cursos"}:
             items = []
             for item in section["items"]:
+                if section_id == "cursos" and not (item.get("cv_featured") or item.get("cv_certification")):
+                    continue
                 if section_id == "proyectos":
                     suffix = item.get("project_type")
                 else:

@@ -108,7 +108,76 @@
       "title": "Cursos y certificaciones",
       "items": [
         {
+          "title": "Building with the Claude API",
+          "cv_featured": true,
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "Claude Code in Action",
+          "cv_featured": true,
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "Model Context Protocol: Advanced Topics",
+          "cv_featured": true,
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "Introduction to Model Context Protocol",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "Introduction to Agent Skills",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "Claude Platform 101",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "Claude Code 101",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "Claude 101",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "Introduction to Claude Cowork",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "Claude in Amazon Bedrock",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "AI Fluency: Framework & Foundations",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "AI Fluency for Educators",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "AI Fluency for Students",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
           "title": "Ciberseguridad y Hacking Ético",
+          "cv_featured": true,
           "subtitle": "BIG school · 6 horas",
           "date": "Abril 2026",
           "links": [{ "label": "Ver certificado de Ciberseguridad", "url": "img/PR_Ciberseguridad.pdf" }]
@@ -127,14 +196,16 @@
         },
         {
           "title": "Excel Avanzado",
+          "cv_featured": true,
           "subtitle": "Academia Piquer – INAEM · 100 horas",
           "date": "Septiembre – Octubre 2025"
         },
         {
           "title": "Curso de Entrenador Nivel 1",
+          "cv_featured": true,
           "cv_show_provider": true,
           "subtitle": "Federación Aragonesa de Baloncesto",
-          "date": "2023"
+          "date": "Mayo – Julio 2023"
         },
         {
           "title": "Introducción a la tecnología de impresión 3D",
