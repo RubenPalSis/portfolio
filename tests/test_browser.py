@@ -1,0 +1,92 @@
+import functools
+import os
+import threading
+import unittest
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, message, *args):
+        pass
+
+
+class BrowserTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        build = Path(__file__).resolve().parents[1] / "build"
+        if not (build / "portfolio/index.html").is_file():
+            raise RuntimeError("Genera la vista real: python scripts/build.py")
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=build))
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.base = f"http://127.0.0.1:{cls.server.server_port}/portfolio/"
+        cls.pw = sync_playwright().start()
+        cls.addClassCleanup(cls.close_server)
+        launch = {}
+        if browser := os.environ.get("PORTFOLIO_CHROMIUM"):
+            launch["executable_path"] = browser
+        cls.browser = cls.pw.chromium.launch(**launch)
+        cls.addClassCleanup(cls.browser.close)
+
+    @classmethod
+    def close_server(cls):
+        cls.pw.stop()
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join(timeout=3)
+
+    def page(self, width, height, **options):
+        ctx = self.browser.new_context(viewport={"width": width, "height": height}, **options)
+        self.addCleanup(ctx.close)
+        page = ctx.new_page()
+        page.goto(self.base, wait_until="networkidle")
+        return page
+
+    def assert_cards_and_assets(self, page):
+        projects = page.locator("#proyectos article")
+        self.assertEqual(projects.locator("h3").all_text_contents()[:5],
+                         ["GestionaTeam", "BasketStats", "Tapicerías Deluxe", "TermaEbro", "DominicosWeb"])
+        self.assertTrue(all(card.is_visible() for card in projects.all()))
+        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), page.viewport_size["width"] + 1)
+        for image in projects.locator("img").all():
+            image.scroll_into_view_if_needed()
+            image.evaluate("el => el.decode()")
+            self.assertTrue(image.get_attribute("alt").strip())
+        for rel in ("icon", "apple-touch-icon"):
+            icon = page.locator(f'link[rel="{rel}"]').get_attribute("href")
+            self.assertEqual(icon, "img/Perfil.png")
+            self.assertTrue(page.request.get(self.base + icon).ok)
+
+    def test_phone_navigation_keyboard_images_and_cv_download(self):
+        page = self.page(375, 780, is_mobile=True, has_touch=True, accept_downloads=True)
+        menu = page.get_by_role("button", name="Menú", exact=True)
+        menu.focus()
+        self.assertEqual(menu.get_attribute("aria-expanded"), "false")
+        self.assertEqual(menu.get_attribute("aria-controls"), "navegacion-principal")
+        menu.press("Enter")
+        self.assertEqual(menu.get_attribute("aria-expanded"), "true")
+        page.keyboard.press("Escape")
+        self.assertEqual(menu.get_attribute("aria-expanded"), "false")
+        self.assertTrue(menu.evaluate("(el) => document.activeElement === el"))
+        menu.press("Space")
+        page.locator("#navegacion-principal").get_by_role("link", name="Proyectos").press("Enter")
+        self.assertTrue(page.url.endswith("#proyectos"))
+        self.assertEqual(menu.get_attribute("aria-expanded"), "false")
+        self.assert_cards_and_assets(page)
+        with page.expect_download() as download:
+            page.get_by_role("link", name="Descargar CV").click()
+        self.assertEqual(download.value.suggested_filename, "CV_Ruben_Palacio.pdf")
+        self.assertTrue(Path(download.value.path()).read_bytes().startswith(b"%PDF-"))
+        response = page.request.get(self.base + "CV_Ruben_Palacio.pdf")
+        self.assertTrue(response.ok)
+        self.assertIn("application/pdf", response.headers["content-type"])
+
+    def test_desktop_and_without_javascript(self):
+        page = self.page(1440, 900, java_script_enabled=False)
+        self.assertTrue(page.locator("#navegacion-principal").get_by_role("link", name="Proyectos").is_visible())
+        self.assertFalse(page.get_by_role("button", name="Menú", exact=True).is_visible())
+        self.assert_cards_and_assets(page)
+        self.assertEqual(page.get_by_role("link", name="Descargar CV").get_attribute("href"), "CV_Ruben_Palacio.pdf")

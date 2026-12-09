@@ -1,0 +1,244 @@
+{
+  "profile": {
+    "name": "Rubén Palacio Sisamón",
+    "title": "Programador informático · Desarrollador Full-Stack",
+    "summary": "Graduado en Desarrollo de Aplicaciones Multiplataforma (DAM). Desarrollo soluciones web y aplicaciones multiplataforma, con atención a la usabilidad, la accesibilidad y el rendimiento. Obtuve el bronce en Desarrollo Web en AragónSkills 2025 y aplico al trabajo el liderazgo, la comunicación y la organización que he desarrollado como entrenador y jugador de baloncesto.",
+    "location": "Zaragoza, España",
+    "photo": { "src": "img/Perfil.png", "alt": "Retrato de Rubén Palacio Sisamón" },
+    "links": [
+      { "label": "Correo electrónico", "url": "mailto:rubenpalsis11@gmail.com", "value": "rubenpalsis11@gmail.com" },
+      { "label": "Teléfono", "url": "tel:+34615906268", "value": "+34 615 90 62 68" },
+      { "label": "LinkedIn", "url": "https://linkedin.com/in/ruben-palacio-sisamon-4bb30425a" },
+      { "label": "GitHub", "url": "https://github.com/RubenPalSis" },
+      { "label": "Portfolio online", "url": "https://rubenpalsis.github.io/portfolio/" }
+    ]
+  },
+  "sections": [
+    {
+      "id": "proyectos",
+      "title": "Proyectos",
+      "items": [
+        {
+          "title": "GestionaTeam",
+          "subtitle": "Gestión deportiva · PWA multiplataforma",
+          "description": "Aplicación para que entrenadores y jugadores organicen la temporada de sus equipos.",
+          "details": [
+            "Desarrollé el calendario de entrenamientos y partidos, las encuestas de asistencia, los paneles de estadísticas y las notas para comunicar avisos.",
+            "Integré Firebase para almacenar y sincronizar la información, con vistas adaptadas al rol de cada usuario."
+          ],
+          "technologies": ["Flutter", "Dart", "Firebase", "Firestore", "JavaScript"],
+          "links": [{ "label": "Abrir aplicación web", "url": "https://gestionateam.web.app/" }],
+          "images": [{ "src": "img/gestionateam.png", "alt": "Logotipo de GestionaTeam" }]
+        },
+        {
+          "title": "BasketStats",
+          "subtitle": "Aplicación Android · Análisis de baloncesto",
+          "description": "Registra estadísticas de baloncesto en directo durante un partido y permite consultar el rendimiento individual y colectivo.",
+          "details": [
+            "Implementé el registro de minutos, faltas, rebotes y pérdidas, además del control de cuartos, bonus y tiempos muertos.",
+            "Desarrollé la exportación del informe completo del partido a PDF."
+          ],
+          "technologies": ["Java", "Android Studio", "Firebase", "iTextPDF"],
+          "links": [{ "label": "Ver en Google Play", "url": "https://play.google.com/store/apps/details?id=com.appStatsBaloncestoRuben.basketapp" }],
+          "images": [{ "src": "img/Android1.png", "alt": "Vista de gestión de equipos en una versión anterior de BasketStats para Android" }]
+        },
+        {
+          "title": "Tapicerías Deluxe",
+          "subtitle": "Web comercial · SEO",
+          "description": "Sitio web de una tapicería de Zaragoza para presentar sus servicios y trabajos y facilitar la solicitud de presupuestos.",
+          "details": ["Desarrollé la web adaptable a móviles, optimicé su posicionamiento y gestioné Instagram como escaparate de sus servicios."],
+          "technologies": ["HTML", "CSS", "JavaScript", "SEO"],
+          "links": [
+            { "label": "Visitar Tapicerías Deluxe", "url": "https://tapiceriasdeluxe.com/" },
+            { "label": "Instagram de Tapicerías Deluxe", "url": "https://www.instagram.com/deluxetapicerias/" }
+          ],
+          "images": [
+            { "src": "img/Tapiceria1.webp", "alt": "Profesional de Tapicerías Deluxe junto a un mueble tapizado" },
+            { "src": "img/Tapiceria2.webp", "alt": "Bancos rojos tapizados para un local" },
+            { "src": "img/Tapiceria3.webp", "alt": "Sillón individual retapizado" },
+            { "src": "img/Tapiceria4.webp", "alt": "Sofá modular retapizado en tono neutro" }
+          ]
+        },
+        {
+          "title": "TermaEbro",
+          "subtitle": "Web corporativa",
+          "description": "Sitio web corporativo para presentar los servicios de climatización de TermaEbro en Zaragoza.",
+          "details": ["Diseñé y desarrollé una presentación de servicios con una interfaz adaptable a móviles y ordenadores."],
+          "technologies": ["HTML", "CSS", "JavaScript"],
+          "links": [{ "label": "Visitar TermaEbro", "url": "https://www.termaebro.com/" }],
+          "images": [{ "src": "img/termaebro1.png", "alt": "Logotipo de TermaEbro" }]
+        },
+        {
+          "title": "DominicosWeb",
+          "subtitle": "Portal web",
+          "description": "Portal informativo para Dominicos Zaragoza, centrado en la actividad de baloncesto del club.",
+          "details": ["Desarrollé páginas para consultar información, actividades y servicios del club desde el navegador."],
+          "technologies": ["HTML", "CSS", "JavaScript"],
+          "images": [{ "src": "img/Web3.png", "alt": "Captura de la portada de DominicosWeb" }]
+        }
+      ]
+    },
+    {
+      "id": "experiencia",
+      "title": "Experiencia",
+      "items": [
+        {
+          "title": "ZierzoWare",
+          "subtitle": "Programador informático",
+          "date": "Junio 2026 – Actualidad",
+          "details": [
+            "Desarrollo de aplicaciones en PHP y SQL y de interfaces web.",
+            "Creación de estadísticas y consultas SQL personalizadas; gestión de bases de datos MySQL con phpMyAdmin.",
+            "Optimización y mantenimiento del código, control de versiones con Git y trabajo en equipo.",
+            "Uso de herramientas de IA para apoyar el desarrollo, la optimización y la resolución de problemas."
+          ]
+        },
+        {
+          "title": "EvelB",
+          "subtitle": "Desarrollador Full-Stack Junior",
+          "date": "Octubre 2025 – Enero 2026",
+          "description": "Colaboración como personal externo con la Oficina Técnica de Gobierno del Dato del Ayuntamiento de Zaragoza.",
+          "details": [
+            "Desarrollo y publicación de portales en la sede electrónica del Ayuntamiento, junto con mantenimiento de sitios y contenidos en WordPress y Drupal.",
+            "Optimización y refactorización de código para mejorar rendimiento y compatibilidad; formularios, componentes interactivos e interfaces web adaptables y accesibles.",
+            "Colaboración en el desarrollo de aplicaciones móviles para iOS y Android."
+          ],
+          "links": [{ "label": "Carta de recomendación del Ayuntamiento de Zaragoza", "url": "img/CartaRecomendacion_redacted.pdf" }]
+        },
+        {
+          "title": "Técnicas Radiofísicas S.L.U.",
+          "subtitle": "Desarrollador de Aplicaciones · Prácticas",
+          "date": "Marzo 2025 – Junio 2025",
+          "details": [
+            "Desarrollo de aplicaciones internas en Java para la gestión de usuarios y procesos.",
+            "Consultas SQL y administración de registros.",
+            "Creación de herramientas web con HTML, CSS, JavaScript y Node.js para gestionar productos, ventas y usuarios."
+          ]
+        },
+        {
+          "title": "Asseco Spain",
+          "subtitle": "Técnico de Soporte Informático · Prácticas",
+          "date": "Marzo 2023 – Junio 2023",
+          "details": [
+            "Control y seguimiento de reparaciones, diagnóstico y resolución de incidencias técnicas.",
+            "Inscripción y administración de dispositivos iOS en sistemas MDM.",
+            "Apoyo en la integración, verificación e instalación de sistemas."
+          ]
+        },
+        {
+          "title": "Casademont Zaragoza",
+          "subtitle": "Entrenador de baloncesto · Cantera",
+          "date": "Agosto 2025 – Actualidad",
+          "description": "Apoyo en la organización de entrenamientos y en la dirección de equipos de cantera."
+        },
+        {
+          "title": "Dominicos",
+          "subtitle": "Entrenador de baloncesto",
+          "date": "Septiembre 2023 – Actualidad",
+          "description": "Organización, gestión y dirección de equipos de baloncesto; liderazgo, comunicación y resolución de problemas."
+        }
+      ]
+    },
+    {
+      "id": "formacion",
+      "title": "Formación",
+      "items": [
+        {
+          "title": "Grado Superior en Desarrollo de Aplicaciones Multiplataforma",
+          "subtitle": "La Salle Santo Ángel · Zaragoza",
+          "date": "2023 – 2025"
+        },
+        {
+          "title": "Grado Medio en Sistemas Microinformáticos y Redes",
+          "subtitle": "Salesianos Colegio Ntra. Sra. del Pilar · Zaragoza",
+          "date": "2021 – 2023",
+          "description": "Certificación de nivel básico en Prevención de Riesgos Laborales (2023)."
+        }
+      ]
+    },
+    {
+      "id": "cursos",
+      "title": "Cursos y certificaciones",
+      "items": [
+        {
+          "title": "Ciberseguridad y Hacking Ético",
+          "subtitle": "BIG school · 6 horas",
+          "date": "Abril 2026",
+          "links": [{ "label": "Ver certificado de Ciberseguridad", "url": "img/PR_Ciberseguridad.pdf" }]
+        },
+        {
+          "title": "Excel",
+          "subtitle": "Santander Open Academy · 8 horas",
+          "date": "Abril 2026",
+          "links": [{ "label": "Ver certificado de Excel", "url": "img/PR_Excel.pdf" }]
+        },
+        {
+          "title": "Iniciación al desarrollo con IA",
+          "subtitle": "BIG school · 6 horas",
+          "date": "Marzo 2026",
+          "links": [{ "label": "Ver certificado de Desarrollo con IA", "url": "img/PR_DesarrolloIA.jpg" }]
+        },
+        {
+          "title": "Excel Avanzado",
+          "subtitle": "Academia Piquer – INAEM · 100 horas",
+          "date": "Septiembre – Octubre 2025"
+        },
+        {
+          "title": "Curso de Entrenador Nivel 1",
+          "subtitle": "Federación Aragonesa de Baloncesto",
+          "date": "2023"
+        },
+        {
+          "title": "Introducción a la tecnología de impresión 3D",
+          "subtitle": "Salesianos Colegio Ntra. Sra. del Pilar – INAEM · 40 horas",
+          "date": "Junio 2022"
+        }
+      ]
+    },
+    {
+      "id": "reconocimientos",
+      "title": "Reconocimientos",
+      "items": [
+        {
+          "title": "Bronce en AragónSkills 2025",
+          "subtitle": "Desarrollo Web · 3.er puesto autonómico",
+          "date": "Mayo 2025",
+          "description": "Competición práctica de Formación Profesional que evalúa competencias técnicas, resolución de problemas y trabajo bajo presión.",
+          "links": [
+            { "label": "Ver medallero oficial", "url": "https://skills.aragon.es/medallero-aragon-skills-2025/" },
+            { "label": "Ver reconocimiento del Gobierno de Aragón", "url": "img/Palacio_Ruben_CertificacionAS.pdf" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "habilidades",
+      "title": "Habilidades",
+      "items": [
+        { "title": "Lenguajes y web", "description": "Java, C#, PHP, SQL, Python, Dart, JavaScript, HTML, CSS, Node.js, PWA y SEO." },
+        { "title": "Aplicaciones móviles", "description": "Flutter, Android Studio, Android e iOS." },
+        { "title": "Bases de datos", "description": "MySQL, SQL Server, NoSQL, Firestore y phpMyAdmin." },
+        { "title": "CMS y herramientas", "description": "WordPress, Drupal, Firebase, Git, Excel avanzado, herramientas de IA y metodologías ágiles." },
+        {
+          "title": "Competencias personales",
+          "details": [
+            "Comunicación efectiva, liderazgo y trabajo en equipo.",
+            "Pensamiento analítico, aprendizaje rápido y resolución de problemas.",
+            "Adaptabilidad, organización, responsabilidad y orientación a resultados."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "movilidad",
+      "title": "Movilidad",
+      "items": [
+        {
+          "title": "Permiso de conducir B y vehículo propio",
+          "subtitle": "Disponibilidad inmediata",
+          "description": "Flexibilidad para desplazamientos laborales, reuniones y trabajo presencial en Zaragoza y alrededores."
+        }
+      ]
+    }
+  ]
+}

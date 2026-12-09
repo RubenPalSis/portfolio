@@ -1,2 +1,43 @@
-# rubenpalacio
-Portfolio de Rubén Palacio
+# Portfolio de Rubén Palacio
+
+La web y el CV descargable se generan juntos a partir de [`data/portfolio.json`](data/portfolio.json). No edites el HTML ni el PDF generados.
+
+## Actualizar el contenido
+
+- Edita `profile` para cambiar presentación, ubicación, foto y contacto.
+- Las listas de `sections` e `items` se muestran en el orden del archivo, respetando la columna lateral del CV. Para añadir una ficha, copia la estructura de otra de la misma sección. Escribe el título, y añade, cuando correspondan, subtítulo, fecha, descripción, detalles, tecnologías, enlaces e imágenes.
+- Para reordenar una entrada, muévela dentro de su lista. Para quitarla, bórrala. Una sección sin entradas desaparece de ambas salidas y de la navegación.
+- Usa `https://` para webs externas. Añade capturas y documentos aptos para publicación en `img/`, y enlázalos como `img/archivo.ext` respetando las mayúsculas. Cada imagen necesita texto alternativo. Solo se publican los recursos referenciados, el icono del sitio y la verificación de Google. El CV muestra los enlaces a las capturas, sin incluir las galerías como imágenes.
+- Todo lo que añadas aquí será público tras publicar. No subas documentos con DNI, direcciones privadas, datos de terceros ni capturas de paneles privados.
+
+## Generar y previsualizar
+
+Se necesita Python 3.12 (o una versión compatible con las dependencias).
+
+```sh
+python -m venv .venv
+source .venv/bin/activate     # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python scripts/build.py
+python -m http.server 8000 --directory build
+```
+
+Abre [`http://localhost:8000/portfolio/`](http://localhost:8000/portfolio/). El botón **Descargar CV** usa `CV_Ruben_Palacio.pdf` con ruta relativa, igual que en GitHub Pages. Ambos archivos están en `build/portfolio/`, que se vuelve a generar con un solo comando. Si falla el PDF, no se sustituye la salida anterior. Para probar cambios sin tocar la fuente: `python scripts/build.py --data /ruta/a/copia.json --output build/prueba`.
+
+Pruebas:
+
+```sh
+python -m pip install -r requirements-test.txt
+python -m playwright install chromium
+python -m unittest discover -s tests -v
+```
+
+Puedes usar un Chromium existente con `PORTFOLIO_CHROMIUM=/ruta/a/chromium`. Las pruebas crean sus datos temporales fuera del repositorio y no requieren una cuenta.
+
+## Publicación en GitHub Pages
+
+**Solo para la primera publicación con la nueva configuración:** tras aprobar la PR, y **antes de fusionarla**, cambia **Settings → Pages → Build and deployment → Source** de **Deploy from a branch** a **GitHub Actions**. Esta opción es un ajuste del repositorio, no un archivo versionado. [Guía de GitHub](https://docs.github.com/es/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). No fusiones con la configuración de publicación antigua.
+
+La PR genera una vista previa descargable en Actions (`portfolio-y-cv`) pero no publica. Al fusionar en `main`, el flujo **Portfolio y CV** valida el contenido, genera y comprueba la web y el PDF de ese mismo commit y despliega un solo artefacto. Si falla la generación o una prueba, no se despliega y GitHub Pages conserva la publicación anterior. Los cambios posteriores solo requieren editar el JSON y fusionar en `main`. El flujo también se puede lanzar manualmente sobre `main` desde Actions.
+
+Conservamos `/portfolio/123456/` como redirección al inicio, en lugar de mantener una segunda copia del contenido.
