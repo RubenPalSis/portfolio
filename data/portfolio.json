@@ -15,70 +15,6 @@
   },
   "sections": [
     {
-      "id": "proyectos",
-      "title": "Proyectos",
-      "items": [
-        {
-          "title": "GestionaTeam",
-          "subtitle": "Gestión deportiva · PWA multiplataforma",
-          "description": "Aplicación para que entrenadores y jugadores organicen la temporada de sus equipos.",
-          "details": [
-            "Desarrollé el calendario de entrenamientos y partidos, las encuestas de asistencia, los paneles de estadísticas y las notas para comunicar avisos.",
-            "Integré Firebase para almacenar y sincronizar la información, con vistas adaptadas al rol de cada usuario."
-          ],
-          "technologies": ["Flutter", "Dart", "Firebase", "Firestore", "JavaScript"],
-          "links": [{ "label": "Abrir aplicación web", "url": "https://gestionateam.web.app/" }],
-          "images": [{ "src": "img/gestionateam.png", "alt": "Logotipo de GestionaTeam" }]
-        },
-        {
-          "title": "BasketStats",
-          "subtitle": "Aplicación Android · Análisis de baloncesto",
-          "description": "Registra estadísticas de baloncesto en directo durante un partido y permite consultar el rendimiento individual y colectivo.",
-          "details": [
-            "Implementé el registro de minutos, faltas, rebotes y pérdidas, además del control de cuartos, bonus y tiempos muertos.",
-            "Desarrollé la exportación del informe completo del partido a PDF."
-          ],
-          "technologies": ["Java", "Android Studio", "Firebase", "iTextPDF"],
-          "links": [{ "label": "Ver en Google Play", "url": "https://play.google.com/store/apps/details?id=com.appStatsBaloncestoRuben.basketapp" }],
-          "images": [{ "src": "img/Android1.png", "alt": "Vista de gestión de equipos en una versión anterior de BasketStats para Android" }]
-        },
-        {
-          "title": "Tapicerías Deluxe",
-          "subtitle": "Web comercial · SEO",
-          "description": "Sitio web de una tapicería de Zaragoza para presentar sus servicios y trabajos y facilitar la solicitud de presupuestos.",
-          "details": ["Desarrollé la web adaptable a móviles, optimicé su posicionamiento y gestioné Instagram como escaparate de sus servicios."],
-          "technologies": ["HTML", "CSS", "JavaScript", "SEO"],
-          "links": [
-            { "label": "Visitar Tapicerías Deluxe", "url": "https://tapiceriasdeluxe.com/" },
-            { "label": "Instagram de Tapicerías Deluxe", "url": "https://www.instagram.com/deluxetapicerias/" }
-          ],
-          "images": [
-            { "src": "img/Tapiceria1.webp", "alt": "Profesional de Tapicerías Deluxe junto a un mueble tapizado" },
-            { "src": "img/Tapiceria2.webp", "alt": "Bancos rojos tapizados para un local" },
-            { "src": "img/Tapiceria3.webp", "alt": "Sillón individual retapizado" },
-            { "src": "img/Tapiceria4.webp", "alt": "Sofá modular retapizado en tono neutro" }
-          ]
-        },
-        {
-          "title": "TermaEbro",
-          "subtitle": "Web corporativa",
-          "description": "Sitio web corporativo para presentar los servicios de climatización de TermaEbro en Zaragoza.",
-          "details": ["Diseñé y desarrollé una presentación de servicios con una interfaz adaptable a móviles y ordenadores."],
-          "technologies": ["HTML", "CSS", "JavaScript"],
-          "links": [{ "label": "Visitar TermaEbro", "url": "https://www.termaebro.com/" }],
-          "images": [{ "src": "img/termaebro1.png", "alt": "Logotipo de TermaEbro" }]
-        },
-        {
-          "title": "DominicosWeb",
-          "subtitle": "Portal web",
-          "description": "Portal informativo para Dominicos Zaragoza, centrado en la actividad de baloncesto del club.",
-          "details": ["Desarrollé páginas para consultar información, actividades y servicios del club desde el navegador."],
-          "technologies": ["HTML", "CSS", "JavaScript"],
-          "images": [{ "src": "img/Web3.png", "alt": "Captura de la portada de DominicosWeb" }]
-        }
-      ]
-    },
-    {
       "id": "experiencia",
       "title": "Experiencia",
       "items": [
@@ -157,6 +93,70 @@
       ]
     },
     {
+      "id": "proyectos",
+      "title": "Proyectos",
+      "items": [
+        {
+          "title": "GestionaTeam",
+          "subtitle": "Gestión deportiva · PWA multiplataforma",
+          "description": "Aplicación para que entrenadores y jugadores organicen la temporada de sus equipos.",
+          "details": [
+            "Desarrollé el calendario de entrenamientos y partidos, las encuestas de asistencia, los paneles de estadísticas y las notas para comunicar avisos.",
+            "Integré Firebase para almacenar y sincronizar la información, con vistas adaptadas al rol de cada usuario."
+          ],
+          "technologies": ["Flutter", "Dart", "Firebase", "Firestore", "JavaScript"],
+          "links": [{ "label": "Abrir aplicación web", "url": "https://gestionateam.web.app/" }],
+          "images": [{ "src": "img/gestionateam.png", "alt": "Logotipo de GestionaTeam" }]
+        },
+        {
+          "title": "BasketStats",
+          "subtitle": "Aplicación Android · Análisis de baloncesto",
+          "description": "Registra estadísticas de baloncesto en directo durante un partido y permite consultar el rendimiento individual y colectivo.",
+          "details": [
+            "Implementé el registro de minutos, faltas, rebotes y pérdidas, además del control de cuartos, bonus y tiempos muertos.",
+            "Desarrollé la exportación del informe completo del partido a PDF."
+          ],
+          "technologies": ["Java", "Android Studio", "Firebase", "iTextPDF"],
+          "links": [{ "label": "Ver en Google Play", "url": "https://play.google.com/store/apps/details?id=com.appStatsBaloncestoRuben.basketapp" }],
+          "images": [{ "src": "img/Android1.png", "alt": "Vista de gestión de equipos en una versión anterior de BasketStats para Android" }]
+        },
+        {
+          "title": "Tapicerías Deluxe",
+          "subtitle": "Web comercial · SEO",
+          "description": "Sitio web de una tapicería de Zaragoza para presentar sus servicios y trabajos y facilitar la solicitud de presupuestos.",
+          "details": ["Desarrollé la web adaptable a móviles, optimicé su posicionamiento y gestioné Instagram como escaparate de sus servicios."],
+          "technologies": ["HTML", "CSS", "JavaScript", "SEO"],
+          "links": [
+            { "label": "Visitar Tapicerías Deluxe", "url": "https://tapiceriasdeluxe.com/" },
+            { "label": "Instagram de Tapicerías Deluxe", "url": "https://www.instagram.com/deluxetapicerias/" }
+          ],
+          "images": [
+            { "src": "img/Tapiceria1.webp", "alt": "Profesional de Tapicerías Deluxe junto a un mueble tapizado" },
+            { "src": "img/Tapiceria2.webp", "alt": "Bancos rojos tapizados para un local" },
+            { "src": "img/Tapiceria3.webp", "alt": "Sillón individual retapizado" },
+            { "src": "img/Tapiceria4.webp", "alt": "Sofá modular retapizado en tono neutro" }
+          ]
+        },
+        {
+          "title": "TermaEbro",
+          "subtitle": "Web corporativa",
+          "description": "Sitio web corporativo para presentar los servicios de climatización de TermaEbro en Zaragoza.",
+          "details": ["Diseñé y desarrollé una presentación de servicios con una interfaz adaptable a móviles y ordenadores."],
+          "technologies": ["HTML", "CSS", "JavaScript"],
+          "links": [{ "label": "Visitar TermaEbro", "url": "https://www.termaebro.com/" }],
+          "images": [{ "src": "img/termaebro1.png", "alt": "Logotipo de TermaEbro" }]
+        },
+        {
+          "title": "DominicosWeb",
+          "subtitle": "Portal web",
+          "description": "Portal informativo para Dominicos Zaragoza, centrado en la actividad de baloncesto del club.",
+          "details": ["Desarrollé páginas para consultar información, actividades y servicios del club desde el navegador."],
+          "technologies": ["HTML", "CSS", "JavaScript"],
+          "images": [{ "src": "img/Web3.png", "alt": "Captura de la portada de DominicosWeb" }]
+        }
+      ]
+    },
+    {
       "id": "cursos",
       "title": "Cursos y certificaciones",
       "items": [
@@ -192,6 +192,11 @@
           "title": "Introducción a la tecnología de impresión 3D",
           "subtitle": "Salesianos Colegio Ntra. Sra. del Pilar – INAEM · 40 horas",
           "date": "Junio 2022"
+        },
+        {
+          "title": "Permiso de conducir B y vehículo propio",
+          "subtitle": "Disponibilidad inmediata",
+          "description": "Flexibilidad para desplazamientos laborales, reuniones y trabajo presencial en Zaragoza y alrededores."
         }
       ]
     },
@@ -226,17 +231,6 @@
             "Pensamiento analítico, aprendizaje rápido y resolución de problemas.",
             "Adaptabilidad, organización, responsabilidad y orientación a resultados."
           ]
-        }
-      ]
-    },
-    {
-      "id": "movilidad",
-      "title": "Movilidad",
-      "items": [
-        {
-          "title": "Permiso de conducir B y vehículo propio",
-          "subtitle": "Disponibilidad inmediata",
-          "description": "Flexibilidad para desplazamientos laborales, reuniones y trabajo presencial en Zaragoza y alrededores."
         }
       ]
     }
