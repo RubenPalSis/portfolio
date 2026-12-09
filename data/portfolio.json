@@ -17,9 +17,16 @@
     {
       "id": "experiencia",
       "title": "Experiencia",
+      "coaching_since": "Desde septiembre de 2022",
+      "coaching_teams": [
+        { "label": "Old School Basket" },
+        { "title": "Dominicos", "label": "Baloncesto Dominicos" },
+        { "title": "Casademont Zaragoza", "label": "Casademont Zaragoza Cantera" }
+      ],
       "items": [
         {
           "title": "ZierzoWare",
+          "cv_summary": "Desarrollo web y de aplicaciones con PHP y SQL. Creación de consultas personalizadas y estadísticas, gestión de MySQL con phpMyAdmin y mantenimiento de código con Git.",
           "subtitle": "Programador informático",
           "date": "Junio 2026 – Actualidad",
           "details": [
@@ -31,6 +38,7 @@
         },
         {
           "title": "EvelB",
+          "cv_summary": "Colaboración con la Oficina Técnica de Gobierno del Dato del Ayuntamiento de Zaragoza. Desarrollo y mantenimiento de portales accesibles con WordPress y Drupal, y apoyo a aplicaciones iOS y Android.",
           "subtitle": "Desarrollador Full-Stack Junior",
           "date": "Octubre 2025 – Enero 2026",
           "description": "Colaboración como personal externo con la Oficina Técnica de Gobierno del Dato del Ayuntamiento de Zaragoza.",
@@ -43,6 +51,7 @@
         },
         {
           "title": "Técnicas Radiofísicas S.L.U.",
+          "cv_summary": "Desarrollo de aplicaciones internas con Java, consultas SQL y herramientas web con HTML, CSS, JavaScript y Node.js para gestionar productos, ventas y usuarios.",
           "subtitle": "Desarrollador de Aplicaciones · Prácticas",
           "date": "Marzo 2025 – Junio 2025",
           "details": [
@@ -53,6 +62,7 @@
         },
         {
           "title": "Asseco Spain",
+          "cv_summary": "Diagnóstico y resolución de incidencias, gestión de dispositivos iOS con MDM y apoyo a la instalación y verificación de sistemas.",
           "subtitle": "Técnico de Soporte Informático · Prácticas",
           "date": "Marzo 2023 – Junio 2023",
           "details": [
@@ -93,75 +103,81 @@
       ]
     },
     {
-      "id": "proyectos",
-      "title": "Proyectos",
-      "items": [
-        {
-          "title": "GestionaTeam",
-          "subtitle": "Gestión deportiva · PWA multiplataforma",
-          "description": "Aplicación para que entrenadores y jugadores organicen la temporada de sus equipos.",
-          "details": [
-            "Desarrollé el calendario de entrenamientos y partidos, las encuestas de asistencia, los paneles de estadísticas y las notas para comunicar avisos.",
-            "Integré Firebase para almacenar y sincronizar la información, con vistas adaptadas al rol de cada usuario."
-          ],
-          "technologies": ["Flutter", "Dart", "Firebase", "Firestore", "JavaScript"],
-          "links": [{ "label": "Abrir aplicación web", "url": "https://gestionateam.web.app/" }],
-          "images": [{ "src": "img/gestionateam.png", "alt": "Logotipo de GestionaTeam" }]
-        },
-        {
-          "title": "BasketStats",
-          "subtitle": "Aplicación Android · Análisis de baloncesto",
-          "description": "Registra estadísticas de baloncesto en directo durante un partido y permite consultar el rendimiento individual y colectivo.",
-          "details": [
-            "Implementé el registro de minutos, faltas, rebotes y pérdidas, además del control de cuartos, bonus y tiempos muertos.",
-            "Desarrollé la exportación del informe completo del partido a PDF."
-          ],
-          "technologies": ["Java", "Android Studio", "Firebase", "iTextPDF"],
-          "links": [{ "label": "Ver en Google Play", "url": "https://play.google.com/store/apps/details?id=com.appStatsBaloncestoRuben.basketapp" }],
-          "images": [{ "src": "img/Android1.png", "alt": "Vista de gestión de equipos en una versión anterior de BasketStats para Android" }]
-        },
-        {
-          "title": "Tapicerías Deluxe",
-          "subtitle": "Web comercial · SEO",
-          "description": "Sitio web de una tapicería de Zaragoza para presentar sus servicios y trabajos y facilitar la solicitud de presupuestos.",
-          "details": ["Desarrollé la web adaptable a móviles, optimicé su posicionamiento y gestioné Instagram como escaparate de sus servicios."],
-          "technologies": ["HTML", "CSS", "JavaScript", "SEO"],
-          "links": [
-            { "label": "Visitar Tapicerías Deluxe", "url": "https://tapiceriasdeluxe.com/" },
-            { "label": "Instagram de Tapicerías Deluxe", "url": "https://www.instagram.com/deluxetapicerias/" }
-          ],
-          "images": [
-            { "src": "img/Tapiceria1.webp", "alt": "Profesional de Tapicerías Deluxe junto a un mueble tapizado" },
-            { "src": "img/Tapiceria2.webp", "alt": "Bancos rojos tapizados para un local" },
-            { "src": "img/Tapiceria3.webp", "alt": "Sillón individual retapizado" },
-            { "src": "img/Tapiceria4.webp", "alt": "Sofá modular retapizado en tono neutro" }
-          ]
-        },
-        {
-          "title": "TermaEbro",
-          "subtitle": "Web corporativa",
-          "description": "Sitio web corporativo para presentar los servicios de climatización de TermaEbro en Zaragoza.",
-          "details": ["Diseñé y desarrollé una presentación de servicios con una interfaz adaptable a móviles y ordenadores."],
-          "technologies": ["HTML", "CSS", "JavaScript"],
-          "links": [{ "label": "Visitar TermaEbro", "url": "https://www.termaebro.com/" }],
-          "images": [{ "src": "img/termaebro1.png", "alt": "Logotipo de TermaEbro" }]
-        },
-        {
-          "title": "DominicosWeb",
-          "subtitle": "Portal web",
-          "description": "Portal informativo para Dominicos Zaragoza, centrado en la actividad de baloncesto del club.",
-          "details": ["Desarrollé páginas para consultar información, actividades y servicios del club desde el navegador."],
-          "technologies": ["HTML", "CSS", "JavaScript"],
-          "images": [{ "src": "img/Web3.png", "alt": "Captura de la portada de DominicosWeb" }]
-        }
-      ]
-    },
-    {
       "id": "cursos",
+      "parent": "formacion",
       "title": "Cursos y certificaciones",
       "items": [
         {
+          "title": "Building with the Claude API",
+          "cv_featured": true,
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "Claude Code in Action",
+          "cv_featured": true,
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "Model Context Protocol: Advanced Topics",
+          "cv_featured": true,
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "Introduction to Model Context Protocol",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "Introduction to Agent Skills",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "Claude Platform 101",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "Claude Code 101",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "Claude 101",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "Introduction to Claude Cowork",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "Claude in Amazon Bedrock",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "AI Fluency: Framework & Foundations",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "AI Fluency for Educators",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
+          "title": "AI Fluency for Students",
+          "subtitle": "Anthropic",
+          "date": "Julio 2026"
+        },
+        {
           "title": "Ciberseguridad y Hacking Ético",
+          "cv_featured": true,
           "subtitle": "BIG school · 6 horas",
           "date": "Abril 2026",
           "links": [{ "label": "Ver certificado de Ciberseguridad", "url": "img/PR_Ciberseguridad.pdf" }]
@@ -180,13 +196,9 @@
         },
         {
           "title": "Excel Avanzado",
-          "subtitle": "Academia Piquer – INAEM · 100 horas",
+          "cv_featured": true,
+          "subtitle": "Fundación Piquer · INAEM · 100 horas",
           "date": "Septiembre – Octubre 2025"
-        },
-        {
-          "title": "Curso de Entrenador Nivel 1",
-          "subtitle": "Federación Aragonesa de Baloncesto",
-          "date": "2023"
         },
         {
           "title": "Introducción a la tecnología de impresión 3D",
@@ -195,8 +207,85 @@
         },
         {
           "title": "Permiso de conducir B y vehículo propio",
+          "cv_certification": true,
           "subtitle": "Disponibilidad inmediata",
           "description": "Flexibilidad para desplazamientos laborales, reuniones y trabajo presencial en Zaragoza y alrededores."
+        },
+        {
+          "title": "Curso de Entrenador Nivel 1",
+          "cv_certification": true,
+          "subtitle": "Federación Aragonesa de Baloncesto",
+          "date": "Mayo – Julio 2023"
+        }
+      ]
+    },
+    {
+      "id": "proyectos",
+      "title": "Proyectos",
+      "items": [
+        {
+          "title": "GestionaTeam",
+          "project_type": "PWA",
+          "subtitle": "Gestión deportiva · PWA multiplataforma",
+          "description": "Aplicación para que entrenadores y jugadores organicen la temporada de sus equipos.",
+          "details": [
+            "Desarrollé el calendario de entrenamientos y partidos, las encuestas de asistencia, los paneles de estadísticas y las notas para comunicar avisos.",
+            "Integré Firebase para almacenar y sincronizar la información, con vistas adaptadas al rol de cada usuario."
+          ],
+          "technologies": ["Flutter", "Dart", "Firebase", "Firestore", "JavaScript"],
+          "links": [{ "label": "Abrir aplicación web", "url": "https://gestionateam.web.app/" }],
+          "images": [{ "src": "img/gestionateam.png", "alt": "Logotipo de GestionaTeam" }]
+        },
+        {
+          "title": "BasketStats",
+          "project_type": "App",
+          "subtitle": "Aplicación Android · Análisis de baloncesto",
+          "description": "Registra estadísticas de baloncesto en directo durante un partido y permite consultar el rendimiento individual y colectivo.",
+          "details": [
+            "Implementé el registro de minutos, faltas, rebotes y pérdidas, además del control de cuartos, bonus y tiempos muertos.",
+            "Desarrollé la exportación del informe completo del partido a PDF."
+          ],
+          "technologies": ["Java", "Android Studio", "Firebase", "iTextPDF"],
+          "links": [{ "label": "Ver en Google Play", "url": "https://play.google.com/store/apps/details?id=com.appStatsBaloncestoRuben.basketapp" }],
+          "images": [{ "src": "img/Android1.png", "alt": "Vista de gestión de equipos en una versión anterior de BasketStats para Android" }]
+        },
+        {
+          "title": "Tapicerías Deluxe",
+          "project_type": "Web",
+          "subtitle": "Web comercial · SEO",
+          "description": "Sitio web de una tapicería de Zaragoza para presentar sus servicios y trabajos y facilitar la solicitud de presupuestos.",
+          "details": ["Desarrollé la web adaptable a móviles, optimicé su posicionamiento y gestioné Instagram como escaparate de sus servicios."],
+          "technologies": ["HTML", "CSS", "JavaScript", "SEO"],
+          "links": [
+            { "label": "Visitar Tapicerías Deluxe", "url": "https://tapiceriasdeluxe.com/" },
+            { "label": "Instagram de Tapicerías Deluxe", "url": "https://www.instagram.com/deluxetapicerias/" }
+          ],
+          "images": [
+            { "src": "img/Tapiceria1.webp", "alt": "Profesional de Tapicerías Deluxe junto a un mueble tapizado" },
+            { "src": "img/Tapiceria2.webp", "alt": "Bancos rojos tapizados para un local" },
+            { "src": "img/Tapiceria3.webp", "alt": "Sillón individual retapizado" },
+            { "src": "img/Tapiceria4.webp", "alt": "Sofá modular retapizado en tono neutro" }
+          ]
+        },
+        {
+          "title": "TermaEbro",
+          "project_type": "Web",
+          "subtitle": "Web corporativa",
+          "description": "Sitio web corporativo para presentar los servicios de climatización de TermaEbro en Zaragoza.",
+          "details": ["Diseñé y desarrollé una presentación de servicios con una interfaz adaptable a móviles y ordenadores."],
+          "technologies": ["HTML", "CSS", "JavaScript"],
+          "links": [{ "label": "Visitar TermaEbro", "url": "https://www.termaebro.com/" }],
+          "images": [{ "src": "img/termaebro1.png", "alt": "Logotipo de TermaEbro" }]
+        },
+        {
+          "title": "Baloncesto Dominicos",
+          "project_type": "Web",
+          "subtitle": "Portal web",
+          "description": "Portal informativo para Dominicos Zaragoza, centrado en la actividad de baloncesto del club.",
+          "details": ["Desarrollé páginas para consultar información, actividades y servicios del club desde el navegador."],
+          "technologies": ["HTML", "CSS", "JavaScript"],
+          "links": [{ "label": "Visitar Baloncesto Dominicos", "url": "https://baloncestodominicos.com/" }],
+          "images": [{ "src": "img/dominicos-portada.jpg", "alt": "Portada de Baloncesto Dominicos Zaragoza, con el nombre del club en blanco y rojo" }]
         }
       ]
     },

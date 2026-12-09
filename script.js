@@ -116,6 +116,52 @@ function initGallery() {
   });
 }
 
+function initProjects() {
+  const track = document.querySelector('#project-track');
+  const controls = document.querySelector('.project-controls');
+  if (!track || !controls) return;
+  const cards = Array.from(track.querySelectorAll('article'));
+  if (cards.length < 2) return;
+  const previous = controls.querySelector('[data-project="-1"]');
+  const next = controls.querySelector('[data-project="1"]');
+  const count = controls.querySelector('.project-count');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let active = 0;
+
+  const leftOf = (card) => card.getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
+  function refresh() {
+    active = cards.reduce((best, card, i) =>
+      Math.abs(leftOf(card) - track.scrollLeft) < Math.abs(leftOf(cards[best]) - track.scrollLeft) ? i : best, 0);
+    previous.setAttribute('aria-disabled', String(active === 0));
+    next.setAttribute('aria-disabled', String(active === cards.length - 1));
+    const label = `${active + 1} / ${cards.length}`;
+    if (count.textContent !== label) count.textContent = label;
+  }
+
+  function go(index) {
+    if (index < 0 || index >= cards.length) return;
+    track.scrollTo({left: leftOf(cards[index]), behavior: reduced.matches ? 'instant' : 'smooth'});
+  }
+
+  previous.addEventListener('click', () => go(active - 1));
+  next.addEventListener('click', () => go(active + 1));
+  track.addEventListener('scroll', refresh, {passive: true});
+  track.addEventListener('keydown', (event) => {
+    if (event.target !== track || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    switch (event.key) {
+      case 'ArrowLeft': go(active - 1); break;
+      case 'ArrowRight': go(active + 1); break;
+      case 'Home': go(0); break;
+      case 'End': go(cards.length - 1); break;
+    }
+  });
+  new ResizeObserver(refresh).observe(track);
+  refresh();
+  controls.hidden = false;
+}
+
 initNavigation();
 initTheme();
 initGallery();
+initProjects();

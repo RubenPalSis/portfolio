@@ -5,7 +5,7 @@ import unittest
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -48,7 +48,7 @@ class BrowserTest(unittest.TestCase):
     def assert_cards_and_assets(self, page):
         projects = page.locator("#proyectos article")
         self.assertEqual(projects.locator("h3").all_text_contents()[:5],
-                         ["GestionaTeam", "BasketStats", "Tapicerías Deluxe", "TermaEbro", "DominicosWeb"])
+                         ["GestionaTeam", "BasketStats", "Tapicerías Deluxe", "TermaEbro", "Baloncesto Dominicos"])
         self.assertTrue(all(card.is_visible() for card in projects.all()))
         self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), page.viewport_size["width"] + 1)
         for image in projects.locator("img").all():
@@ -83,6 +83,50 @@ class BrowserTest(unittest.TestCase):
         response = page.request.get(self.base + "CV_Ruben_Palacio.pdf")
         self.assertTrue(response.ok)
         self.assertIn("application/pdf", response.headers["content-type"])
+
+    def test_projects_selector_and_dominicos_portada(self):
+        for width in (360, 1320):
+            page = self.page(width, 900, reduced_motion="reduce")
+            track = page.locator("#project-track")
+            previous = page.get_by_role("button", name="Proyecto anterior")
+            next_project = page.get_by_role("button", name="Proyecto siguiente")
+            counter = page.locator(".project-count")
+            counter.wait_for(state="visible")
+            self.assertEqual(counter.inner_text(), "1 / 5")
+            self.assertEqual(previous.get_attribute("aria-disabled"), "true")
+            next_project.click()
+            page.wait_for_function("document.querySelector('.project-count').textContent === '2 / 5'")
+            track.press("End")
+            page.wait_for_function("document.querySelector('.project-count').textContent === '5 / 5'")
+            self.assertEqual(next_project.get_attribute("aria-disabled"), "true")
+            photo = page.get_by_role("link", name="Ampliar: Portada de Baloncesto Dominicos Zaragoza, con el nombre del club en blanco y rojo")
+            photo.locator("img").evaluate("el => el.decode()")
+            self.assertIn("dominicos-portada.jpg", photo.get_attribute("href"))
+            photo.press("Enter")
+            self.assertTrue(page.get_by_role("dialog").is_visible())
+            page.keyboard.press("Escape")
+            expect(page.get_by_role("dialog")).to_be_hidden()
+            expect(photo).to_be_focused()
+            track.press("ArrowLeft")
+            page.wait_for_function("document.querySelector('.project-count').textContent === '4 / 5'")
+            previous.click()
+            page.wait_for_function("document.querySelector('.project-count').textContent === '3 / 5'")
+            self.assertTrue(page.locator("#formacion #cursos").count() == 1)
+
+    def test_web_certifications_and_coaching(self):
+        for width in (360, 1320):
+            page = self.page(width, 900, java_script_enabled=False)
+            coach = page.locator("#experiencia article").filter(has_text="Old School Basket")
+            expect(coach.get_by_role("heading", name="Entrenador de baloncesto")).to_be_visible()
+            expect(coach).to_contain_text("Desde septiembre de 2022")
+            expect(coach).to_contain_text("Casademont Zaragoza Cantera")
+            self.assertEqual(
+                page.locator("#certificaciones article h4").all_text_contents(),
+                ["Permiso de conducir B y vehículo propio", "Curso de Entrenador Nivel 1"],
+            )
+            expect(page.locator("#cursos article")).to_have_count(18)
+            expect(page.locator("#cursos").get_by_role("link", name="Ver certificado de Excel")).to_be_visible()
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width + 1)
 
     def test_desktop_and_without_javascript(self):
         page = self.page(1440, 900, java_script_enabled=False)

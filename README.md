@@ -6,9 +6,13 @@ La web y el CV descargable se generan juntos a partir de [`data/portfolio.json`]
 
 - Edita `profile` para cambiar presentación, ubicación, foto y contacto.
 - Las listas de `sections` e `items` se muestran en el orden del archivo, respetando la columna lateral del CV. Para añadir una ficha, copia la estructura de otra de la misma sección. Escribe el título, y añade, cuando correspondan, subtítulo, fecha, descripción, detalles, tecnologías, enlaces e imágenes.
-- Para reordenar una entrada, muévela dentro de su lista. Para quitarla, bórrala. Una sección sin entradas desaparece de ambas salidas y de la navegación.
+- Para reordenar una entrada, muévela dentro de su lista. Para quitarla, bórrala. Una sección sin entradas ni apartados desaparece de ambas salidas y de la navegación. Para integrar una sección dentro de otra, añade `"parent": "<id de la sección padre>"` (por ejemplo, Cursos dentro de Formación).
 - Usa `https://` para webs externas. Añade capturas y documentos aptos para publicación en `img/`, y enlázalos como `img/archivo.ext` respetando las mayúsculas. Cada imagen necesita texto alternativo. Solo se publican los recursos referenciados, el icono del sitio y la verificación de Google. El CV muestra los enlaces a las capturas, sin incluir las galerías como imágenes.
 - Todo lo que añadas aquí será público tras publicar. No subas documentos con DNI, direcciones privadas, datos de terceros ni capturas de paneles privados.
+
+Habilidades y la descripción y enlaces de Reconocimientos se muestran solo en la web. El CV presenta Proyectos en la columna lateral como «Nombre - Tipo». Al añadir un proyecto, usa `"project_type": "Web"`, `"App"` o `"PWA"`; si no lo indicas, el CV muestra solo el nombre. Si la ficha tiene enlaces, el nombre lleva al primero.
+
+En el CV, las fichas marcadas con `"cv_certification": true` aparecen en Certificaciones debajo de Proyectos. En el CV, las fichas marcadas con `"cv_featured": true` aparecen directamente en Formación. Cada una muestra el título, la entidad (primer valor del subtítulo) y el año cuando constan. La web muestra todos los cursos. La web separa Cursos y Certificaciones dentro de Formación, y conserva todos los detalles. Los enlaces de Cursos y Formación siguen en el portfolio, pero no se incluyen en el PDF. En Experiencia, `cv_summary` acorta una ficha solo en el PDF y `coaching_teams` agrupa los clubes: usa `title` para referenciar una ficha de la web o solo `label` para un equipo sin ficha propia. La web conserva el detalle y las fechas de los clubes agrupados. `coaching_since` indica desde cuándo ejerces.
 
 ## Generar y previsualizar
 

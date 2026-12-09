@@ -1,12 +1,12 @@
 """Generate the printable CV directly from the shared portfolio content."""
 
+import re
 from io import BytesIO
 from pathlib import Path
 from urllib.parse import unquote, urljoin
 from xml.sax.saxutils import escape, quoteattr
 
 from PIL import Image, ImageOps
-import reportlab
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
@@ -25,35 +25,121 @@ from reportlab.platypus import (
 PORTFOLIO_URL = "https://rubenpalsis.github.io/portfolio/"
 
 WIDTH, HEIGHT = A4
-SIDE_WIDTH = 201
-SIDE_MARGIN = 22
-MAIN_X = SIDE_WIDTH + 24
-MAIN_RIGHT = 27
+SIDE_WIDTH = 198
+SIDE_MARGIN = 19
+MAIN_X = SIDE_WIDTH + 21
+MAIN_RIGHT = 22
 MAIN_WIDTH = WIDTH - MAIN_X - MAIN_RIGHT
-TOP = 38
-BOTTOM = 35
+TOP = 29
+BOTTOM = 26
+NEXT_LEFT_WIDTH = 242
+NEXT_GUTTER = 28
+NEXT_RIGHT_X = TOP + NEXT_LEFT_WIDTH + NEXT_GUTTER
+NEXT_RIGHT_WIDTH = WIDTH - NEXT_RIGHT_X - TOP
+NARROWEST_WIDTH = min(MAIN_WIDTH, NEXT_LEFT_WIDTH, NEXT_RIGHT_WIDTH)
 
-PAPER = colors.HexColor("#fcfcfb")
-DARK = colors.HexColor("#191c1e")
-INK = colors.HexColor("#233036")
-MUTED = colors.HexColor("#425a5e")
-ACCENT = colors.HexColor("#a3bcba")
-RULE = colors.HexColor("#c9dcd8")
-WHITE = colors.HexColor("#f9fbfa")
-LIGHT = colors.HexColor("#dce9e7")
+PAPER = colors.white
+DARK = colors.HexColor("#171a19")
+INK = colors.HexColor("#212624")
+MUTED = colors.HexColor("#405650")
+ACCENT = colors.HexColor("#627f76")
+RULE = colors.HexColor("#c1d3cb")
+WHITE = colors.HexColor("#fffefd")
+LIGHT = colors.HexColor("#c9dcd4")
+DEEP = colors.HexColor("#1a3b32")
 
-SIDEBAR_SECTIONS = {
-    "reconocimientos", "premios", "habilidades", "habilidades-tecnicas",
-    "habilidades-personales", "habilidades-interpersonales", "movilidad",
-}
+AWARD_SECTIONS = {"reconocimientos", "premios"}
+SIDEBAR_SECTIONS = AWARD_SECTIONS | {"proyectos", "certificaciones", "movilidad"}
+
+
+def _cv_experience(section):
+    items = section["items"]
+    titles = {item["title"] for item in items}
+    teams = section.get("coaching_teams", ())
+    grouped = {team["title"] for team in teams if "title" in team}
+    labels = [team["label"] for team in teams if "title" not in team or team["title"] in titles]
+    result = []
+    for item in items:
+        if item["title"] in grouped:
+            continue
+        if summary := item.get("cv_summary"):
+            item = {**item, "description": summary, "details": []}
+        result.append(item)
+    if labels:
+        result.append({
+            "title": "Entrenador de baloncesto", "description": "Equipos:",
+            "details": labels, "inline_date": section.get("coaching_since"),
+        })
+    return {**section, "items": result}
+
+
+def _cv_sections(sections):
+    visible, certifications, training = [], [], []
+    for section in sections:
+        section_id = section["id"]
+        if (not section["items"] and section_id != "formacion") or section_id.split("-", 1)[0] == "habilidades":
+            continue
+        if section_id == "experiencia":
+            visible.append(_cv_experience(section))
+        elif section_id in AWARD_SECTIONS:
+            # Drop URL sources as well as descriptions (no image-link fallback).
+            fields = ("title", "subtitle", "date", "details", "technologies")
+            visible.append({**section, "items": [
+                {key: item[key] for key in fields if key in item}
+                for item in section["items"]
+            ]})
+        elif section_id == "formacion":
+            visible.append({**section, "items": [
+                {key: value for key, value in item.items() if key not in {"links", "images"}}
+                for item in section["items"]
+            ]})
+        elif section_id in {"proyectos", "cursos"}:
+            items = []
+            for item in section["items"]:
+                if section_id == "cursos" and not (item.get("cv_featured") or item.get("cv_certification")):
+                    continue
+                if section_id == "proyectos":
+                    suffix = item.get("project_type")
+                else:
+                    year = re.search(r"\b[0-9]{4}$", item.get("date", ""))
+                    suffix = year.group() if year else item.get("date")
+                    provider = item.get("subtitle", "").split(" · ", 1)[0]
+                    suffix = " - ".join(filter(None, (provider, suffix)))
+                destination = certifications if section_id == "cursos" and item.get("cv_certification") else items
+                destination.append({
+                    "title": item["title"], "links": item.get("links", ()) if section_id == "proyectos" else (),
+                    "compact": True, "suffix": suffix,
+                })
+            if section_id == "cursos":
+                training.extend(items)
+            elif items:
+                visible.append({**section, "items": items})
+        else:
+            visible.append(section)
+    if training:
+        education = next((section for section in visible if section["id"] == "formacion"), None)
+        if education is None:
+            visible.append({"id": "formacion", "title": "Formación", "items": training})
+        else:
+            education["items"].extend(training)
+    # Keep the CV sidebar order independent of the web navigation.
+    if certifications:
+        visible.append({"id": "certificaciones", "title": "Certificaciones", "items": certifications})
+    sidebar_order = {"proyectos": 1, "certificaciones": 2}
+    return sorted(
+        (section for section in visible if section["items"]),
+        key=lambda section: sidebar_order.get(section["id"], 0),
+    )
 
 
 def _register_fonts():
-    # ReportLab includes these licensed TrueType fonts in its distribution:
-    # CI and local generation therefore embed the same real, selectable text.
-    fonts = Path(reportlab.__file__).parent / "fonts"
+    # Static instances of the original CV's two typeface families, shipped
+    # under the OFL so local and Pages builds use identical font metrics.
+    fonts = Path(__file__).resolve().parents[1] / "assets/fonts"
     for alias, filename in (
-        ("CVSans", "Vera.ttf"), ("CVSansBold", "VeraBd.ttf")
+        ("CVSans", "Montserrat-Regular.ttf"),
+        ("CVSansBold", "Montserrat-Semibold.ttf"),
+        ("CVDisplay", "Antonio-Bold.ttf"),
     ):
         if alias not in pdfmetrics.getRegisteredFontNames():
             pdfmetrics.registerFont(TTFont(alias, str(fonts / filename)))
@@ -66,34 +152,43 @@ def _register_fonts():
 def _typography(dark=False):
     ink, heading, meta, link = (
         (WHITE, WHITE, LIGHT, LIGHT) if dark
-        else (INK, colors.HexColor("#203f43"), MUTED, colors.HexColor("#246255"))
+        else (INK, DEEP, MUTED, colors.HexColor("#225b4b"))
     )
-    common = dict(fontName="CVSans", textColor=ink, fontSize=10.2, leading=13.2)
-    body = ParagraphStyle("Body", **common, spaceAfter=2, allowWidows=0, allowOrphans=0)
+    common = dict(fontName="CVSans", textColor=ink, fontSize=9.6, leading=11.6)
+    body = ParagraphStyle("Body", **common, spaceAfter=2.2, allowWidows=0, allowOrphans=0)
     return {
         "heading": ParagraphStyle(
-            "Section", parent=body, fontName="CVSansBold", textColor=heading,
-            fontSize=14, leading=18, spaceBefore=10, spaceAfter=5,
+            "Section", parent=body, fontName="CVDisplay", textColor=heading,
+            fontSize=18.5, leading=22.5, spaceBefore=8, spaceAfter=5,
+            keepWithNext=True,
+        ),
+        "subheading": ParagraphStyle(
+            "Subsection", parent=body, fontName="CVDisplay", textColor=heading,
+            fontSize=14.5, leading=18, spaceBefore=7, spaceAfter=3.5,
             keepWithNext=True,
         ),
         "title": ParagraphStyle(
             "Entry", parent=body, fontName="CVSansBold", textColor=heading,
-            fontSize=11.4, leading=15, spaceBefore=3, spaceAfter=1,
+            fontSize=10.5, leading=13.1, spaceBefore=3, spaceAfter=0.8,
             keepWithNext=True,
         ),
+        "compact_title": ParagraphStyle(
+            "CompactEntry", parent=body, fontName="CVSansBold", textColor=heading,
+            fontSize=10.5, leading=13.1, spaceBefore=0.6, spaceAfter=0.4,
+        ),
         "meta": ParagraphStyle(
-            "Meta", parent=body, textColor=meta, spaceAfter=2,
+            "Meta", parent=body, textColor=meta, spaceAfter=2.6,
             keepWithNext=True,
         ),
         "body": body,
         "bullet": ParagraphStyle(
-            "Bullet", parent=body, leftIndent=11, bulletIndent=1, spaceAfter=2,
-            bulletFontName="CVSans", bulletFontSize=10.2,
+            "Bullet", parent=body, leftIndent=9, bulletIndent=0, spaceAfter=1.5,
+            bulletFontName="CVSans", bulletFontSize=9.6,
         ),
-        "links": ParagraphStyle("Links", parent=body, textColor=link, spaceAfter=3),
+        "links": ParagraphStyle("Links", parent=body, textColor=link, spaceAfter=2.5),
         "header_role": ParagraphStyle(
-            "HeaderRole", parent=body, fontName="CVSansBold", textColor=DARK,
-            fontSize=11.4, leading=15, spaceAfter=0,
+            "HeaderRole", parent=body, fontName="CVSansBold", textColor=WHITE,
+            fontSize=9.6, leading=12.4, spaceAfter=0,
         ),
     }
 
@@ -111,7 +206,9 @@ class _SectionHeading(Paragraph):
         canvas = self.canv
         canvas.saveState()
         canvas.setFillColor(self.rule)
-        canvas.rect(0, -2, min(self.width, 51), 3, stroke=0, fill=1)
+        # The bar sits under the type (as in the original CV), not in
+        # its leading; every section keeps the same treatment.
+        canvas.rect(-3, -1.5, min(self.width, 53), 4, stroke=0, fill=1)
         canvas.restoreState()
         super().draw()
 
@@ -134,7 +231,21 @@ def _anchor(item, use_value=False):
 
 
 def _item_blocks(item, styles):
-    blocks = [_p(item["title"], styles["title"])]
+    if item.get("compact"):
+        title = item["title"]
+        link = next(iter(item.get("links", ())), None)
+        caption = _anchor({"url": link["url"], "label": title}) if link else escape(title)
+        kind = item.get("suffix")
+        if kind:
+            caption += f' <font name="CVSans" color="{styles["meta"].textColor.hexval()}">- {escape(kind)}</font>'
+        block = Paragraph(caption, styles["compact_title"])
+        block.keepWithNext = False
+        return [block]
+    if since := item.get("inline_date"):
+        caption = f'{escape(item["title"])} <font name="CVSans" color="{styles["meta"].textColor.hexval()}">· {escape(since)}</font>'
+        blocks = [Paragraph(caption, styles["title"])]
+    else:
+        blocks = [_p(item["title"], styles["title"])]
     meta = " | ".join(x for x in (item.get("subtitle"), item.get("date")) if x)
     if meta:
         blocks.append(_p(meta, styles["meta"]))
@@ -170,7 +281,11 @@ def _stack_height(blocks, width):
 
 
 def _section_story(section, styles):
-    caption = _SectionHeading(section["title"], styles["heading"])
+    caption = _SectionHeading(
+        section["title"], styles["subheading" if section.get("parent") else "heading"],
+    )
+    if not section["items"]:
+        return [caption]
     story = []
     for i, item in enumerate(section["items"]):
         blocks = _item_blocks(item, styles)
@@ -178,7 +293,7 @@ def _section_story(section, styles):
             # Put the heading *inside* the first entry's break group. For
             # long entries, its keepWithNext still links it to the title/body.
             blocks.insert(0, caption)
-        if _stack_height(blocks, MAIN_WIDTH) < 198:
+        if _stack_height(blocks, NARROWEST_WIDTH) < 230:
             story.append(KeepTogether(blocks))
         else:
             # Linking a long paragraph with keepWithNext would move the entire
@@ -187,9 +302,9 @@ def _section_story(section, styles):
             # content use Platypus's natural paragraph/page breaks.
             opening_height = 0
             for block in blocks:
-                height = block.wrap(MAIN_WIDTH, HEIGHT)[1]
+                height = block.wrap(NARROWEST_WIDTH, HEIGHT)[1]
                 opening_height += block.getSpaceBefore() + block.getSpaceAfter()
-                if block.style.name in {"Section", "Entry", "Meta"}:
+                if block.style.name in {"Section", "Subsection", "Entry", "Meta"}:
                     opening_height += height
                 else:
                     opening_height += min(height, block.style.leading * 2)
@@ -237,7 +352,20 @@ def _sidebar_content(profile, sections, available_height, styles):
         if _stack_height(candidate, SIDE_WIDTH - SIDE_MARGIN * 2) <= available_height:
             side = candidate
         else:
-            remaining.append(section)
+            # Use the remaining sidebar for complete entries, rather than
+            # leaving a dead strip when just the last few cannot fit.
+            heading = group[0]
+            visible = [heading]
+            for i, item in enumerate(section["items"]):
+                new = [*visible, *_item_blocks(item, styles)]
+                if _stack_height([*side, *new], SIDE_WIDTH - SIDE_MARGIN * 2) > available_height:
+                    if i:
+                        side.extend(visible)
+                        remaining.append({**section, "items": section["items"][i:]})
+                    else:
+                        remaining.append(section)
+                    break
+                visible = new
     return side, remaining, contact_story
 
 
@@ -273,24 +401,24 @@ def _hero_lines(name):
 
 def build_pdf(data, output, root):
     """Write all pages as vector text, with embedded fonts and actual links."""
-    _register_fonts()
     output, root = Path(output), Path(root)
+    _register_fonts()
     profile = data["profile"]
-    sections = [section for section in data.get("sections", ()) if section["items"]]
+    sections = _cv_sections(data.get("sections", ()))
     styles, sidebar_styles = _typography(), _typography(dark=True)
     photo = _photo(root, profile["photo"]) if profile.get("photo") else None
-    photo_size = 126 if photo else 0
-    side_top = HEIGHT - (31 + photo_size + 11 if photo else 31)
+    photo_size = 137 if photo else 0
+    side_top = HEIGHT - (22 + photo_size + 11 if photo else 31)
     side, main, contact_story = _sidebar_content(
         profile, sections, side_top - BOTTOM, sidebar_styles,
     )
 
     name_lines = _hero_lines(profile["name"])
-    width_at_one = max(pdfmetrics.stringWidth(line, "CVSansBold", 1) for line in name_lines)
-    name_size = min(31, MAIN_WIDTH / max(1, width_at_one))
+    width_at_one = max(pdfmetrics.stringWidth(line, "CVDisplay", 1) for line in name_lines)
+    name_size = min(39, MAIN_WIDTH / max(1, width_at_one))
     role = _p(profile["title"], styles["header_role"]) if profile.get("title") else None
     role_height = role.wrap(MAIN_WIDTH, HEIGHT)[1] if role is not None else 0
-    hero_height = 30 + len(name_lines) * (name_size + 4) + (role_height + 5 if role else 0)
+    hero_height = 22 + len(name_lines) * (name_size + 0.5) + (role_height + 3 if role else 0)
 
     def paint_first(canvas, _doc):
         canvas.setTitle(f'CV - {profile["name"]}')
@@ -304,7 +432,7 @@ def build_pdf(data, output, root):
 
         if photo is not None:
             center_x = SIDE_WIDTH / 2
-            center_y = HEIGHT - 31 - photo_size / 2
+            center_y = HEIGHT - 22 - photo_size / 2
             canvas.saveState()
             clip = canvas.beginPath()
             clip.circle(center_x, center_y, photo_size / 2)
@@ -313,23 +441,45 @@ def build_pdf(data, output, root):
             canvas.restoreState()
 
         _draw_stack(canvas, side, SIDE_MARGIN, side_top, SIDE_WIDTH - 2 * SIDE_MARGIN)
-        canvas.setFillColor(DARK)
-        canvas.setFont("CVSansBold", name_size)
-        baseline = HEIGHT - 15 - name_size
+        canvas.setFillColor(WHITE)
+        canvas.setFont("CVDisplay", name_size)
+        baseline = HEIGHT - 9 - name_size
         for line in name_lines:
             canvas.drawString(MAIN_X, baseline, line)
-            baseline -= name_size + 4
+            baseline -= name_size + 0.5
         if role is not None:
-            role.drawOn(canvas, MAIN_X, HEIGHT - hero_height + 12)
+            role.drawOn(canvas, MAIN_X, HEIGHT - hero_height + 7)
+
+    first_column_height = HEIGHT - hero_height - 7 - BOTTOM
+    full_width = WIDTH - 2 * TOP
+    estimated_height = sum(
+        _stack_height([
+            _SectionHeading(section["title"], styles["heading"]),
+            *(block for item in section["items"] for block in _item_blocks(item, styles)),
+        ], MAIN_WIDTH)
+        for section in main
+    ) + _stack_height(contact_story, MAIN_WIDTH)
+    if profile.get("summary"):
+        estimated_height += _stack_height([
+            _SectionHeading("Sobre mí", styles["heading"]), _p(profile["summary"], styles["body"]),
+        ], MAIN_WIDTH)
+    two_columns = estimated_height > first_column_height + (HEIGHT - TOP - BOTTOM) * 0.8
 
     def paint_next(canvas, doc):
-        # Continuation pages are not another résumé cover. Leave their full
-        # width available for content, with only a small page number.
+        # Continue directly into the content: no second cover or contact.
+        # The narrow margin band and fine gutter retain the first-page palette.
         canvas.setFillColor(PAPER)
         canvas.rect(0, 0, WIDTH, HEIGHT, stroke=0, fill=1)
+        canvas.setFillColor(RULE)
+        canvas.rect(0, 0, 8, HEIGHT, stroke=0, fill=1)
+        canvas.setStrokeColor(RULE)
+        canvas.setLineWidth(0.65)
+        canvas.line(TOP, 22, WIDTH - TOP - 21, 22)
+        if two_columns:
+            canvas.line(NEXT_RIGHT_X - NEXT_GUTTER / 2, BOTTOM + 7, NEXT_RIGHT_X - NEXT_GUTTER / 2, HEIGHT - TOP)
         canvas.setFillColor(MUTED)
-        canvas.setFont("CVSans", 9)
-        canvas.drawRightString(WIDTH - TOP, 23, str(doc.page))
+        canvas.setFont("CVSans", 8)
+        canvas.drawRightString(WIDTH - TOP, 19, f"{doc.page:02d}")
 
     def frame(x, width, top):
         return Frame(
@@ -340,11 +490,14 @@ def build_pdf(data, output, root):
     document = BaseDocTemplate(str(output), pagesize=A4, allowSplitting=1, invariant=1)
     document.addPageTemplates([
         PageTemplate(
-            id="Inicio", frames=[frame(MAIN_X, MAIN_WIDTH, hero_height + 17)],
+            id="Inicio", frames=[frame(MAIN_X, MAIN_WIDTH, hero_height + 7)],
             onPage=paint_first, autoNextPageTemplate="Continuación",
         ),
         PageTemplate(
-            id="Continuación", frames=[frame(TOP, WIDTH - 2 * TOP, TOP)],
+            id="Continuación", frames=[
+                frame(TOP, NEXT_LEFT_WIDTH, TOP),
+                frame(NEXT_RIGHT_X, NEXT_RIGHT_WIDTH, TOP),
+            ] if two_columns else [frame(TOP, full_width, TOP)],
             onPage=paint_next,
         ),
     ])

@@ -100,29 +100,65 @@ def load_content(path, root=ROOT):
     ids = set()
     sections = []
     for section in array(data["sections"], "sections"):
-        object_fields(section, set(), {"id", "title", "items"})
+        object_fields(section, {"parent", "coaching_teams", "coaching_since"}, {"id", "title", "items"})
         section_id = string(section["id"], "id")
-        if not re.fullmatch(r"[a-z][a-z0-9-]*", section_id) or section_id in ids or section_id in {"inicio", "contacto", "sobre-mi"}:
+        if not re.fullmatch(r"[a-z][a-z0-9-]*", section_id) or section_id in ids or section_id in {"inicio", "contacto", "sobre-mi", "certificaciones"}:
             raise ValueError(f"ID de sección inválido, reservado o duplicado: {section_id}")
         ids.add(section_id)
         title = string(section["title"], "title")
         items = []
         for item in array(section["items"], "items"):
-            object_fields(item, {"subtitle", "date", "description", "details", "technologies", "links", "images"}, {"title"})
+            object_fields(item, {"subtitle", "date", "description", "cv_summary", "cv_certification", "cv_featured", "project_type", "details", "technologies", "links", "images"}, {"title"})
             clean = {"title": string(item["title"], "title")}
-            for key in ("subtitle", "date", "description"):
+            for key in ("subtitle", "date", "description", "cv_summary"):
                 if key in item:
                     value = string(item[key], key, optional=True)
                     if value:
                         clean[key] = value
+            for flag in ("cv_certification", "cv_featured"):
+                if flag in item:
+                    if section_id != "cursos" or not isinstance(item[flag], bool):
+                        raise ValueError(f"{flag} debe ser booleano y solo se admite en Cursos")
+                    clean[flag] = item[flag]
+            if "project_type" in item:
+                kind = string(item["project_type"], "project_type")
+                if section_id != "proyectos" or kind not in {"Web", "App", "PWA"}:
+                    raise ValueError("project_type se admite en Proyectos: Web, App o PWA")
+                clean["project_type"] = kind
             for key in ("details", "technologies"):
                 clean[key] = [s for t in array(item.get(key, []), key) if (s := string(t, key, optional=True))]
             clean["links"] = links(item.get("links", []))
             clean["images"] = [picture(v) for v in array(item.get("images", []), "images")]
             items.append(clean)
-        if items:
-            sections.append({"id": section_id, "title": title, "items": items})
-    return {"profile": profile, "sections": sections}, assets
+        normalized = {"id": section_id, "title": title, "items": items}
+        if "parent" in section:
+            normalized["parent"] = string(section["parent"], "parent")
+        if "coaching_since" in section:
+            if "coaching_teams" not in section:
+                raise ValueError("coaching_since requiere coaching_teams")
+            normalized["coaching_since"] = string(section["coaching_since"], "coaching_since")
+        if "coaching_teams" in section:
+            if section_id != "experiencia":
+                raise ValueError("coaching_teams solo se admite en Experiencia")
+            teams = []
+            for team in array(section["coaching_teams"], "coaching_teams"):
+                object_fields(team, {"title"}, {"label"})
+                teams.append({key: string(value, key) for key, value in team.items()})
+            normalized["coaching_teams"] = teams
+        sections.append(normalized)
+
+    parents = {s["id"] for s in sections if "parent" not in s}
+    for section in sections:
+        if "parent" in section and section["parent"] not in parents:
+            raise ValueError(f"{section['id']}: la sección padre debe existir y no estar anidada")
+    grouped = []
+    for section in sections:
+        if "parent" in section:
+            continue
+        children = [s for s in sections if s.get("parent") == section["id"] and s["items"]]
+        if section["items"] or children:
+            grouped.extend([section, *children])
+    return {"profile": profile, "sections": grouped}, assets
 
 
 def validate_pdf(path):

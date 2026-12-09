@@ -35,18 +35,22 @@ def _link(link):
 def _images(images):
     if not images:
         return ""
-    group = " asset-group-single" if len(images) == 1 else ""
-    thumbnails = []
-    for image in images:
+    def image_link(image, feature=False):
         src, alt = _text(image["src"]), _text(image["alt"])
-        thumbnails.append(
-            f'<a class="asset-link" href="{src}">'
+        style = " asset-main" if feature else " asset-thumb"
+        return (
+            f'<a class="asset-link{style}" href="{src}" aria-label="Ampliar: {alt}">'
             f'<img src="{src}" alt="{alt}" loading="lazy" decoding="async"></a>'
         )
-    return f'<div class="asset-group{group}">{"".join(thumbnails)}</div>'
+
+    cover = image_link(images[0], feature=True)
+    thumbs = ('<div class="asset-thumbs">'
+              + "".join(image_link(image) for image in images[1:])
+              + "</div>") if len(images) > 1 else ""
+    return f'<div class="asset-group">{cover}{thumbs}</div>'
 
 
-def _item(item):
+def _item(item, heading="h3"):
     subtitle = item.get("subtitle")
     date = item.get("date")
     description = _paragraphs(item.get("description", ""))
@@ -65,7 +69,7 @@ def _item(item):
         '<article class="portfolio-card">',
         _images(item.get("images", [])),
         '<div class="card-content"><header class="card-header">',
-        f'<h3>{_text(item["title"])}</h3>',
+        f'<{heading}>{_text(item["title"])}</{heading}>',
         f'<p class="item-subtitle">{_text(subtitle)}</p>' if subtitle else "",
         f'<p class="period">{_text(date)}</p>' if date else "",
         '</header>', body,
@@ -75,25 +79,80 @@ def _item(item):
     ])
 
 
-def _section(section):
+def _web_sections(sections):
+    visible = []
+    for section in sections:
+        if section["id"] == "experiencia" and section.get("coaching_teams"):
+            by_title = {item["title"]: item for item in section["items"]}
+            teams, grouped = [], set()
+            for team in section["coaching_teams"]:
+                source = team.get("title")
+                if source and source not in by_title:
+                    continue
+                entry = by_title.get(source, {})
+                if source:
+                    grouped.add(source)
+                details = " · ".join(filter(None, (entry.get("date"), entry.get("description"))))
+                teams.append(f'{team["label"]}: {details}' if details else team["label"])
+            items = [item for item in section["items"] if item["title"] not in grouped]
+            if teams:
+                items.append({
+                    "title": "Entrenador de baloncesto", "date": section.get("coaching_since"),
+                    "description": "Equipos:", "details": teams,
+                })
+            visible.append({**section, "items": items})
+        elif section["id"] == "cursos":
+            certifications = [item for item in section["items"] if item.get("cv_certification")]
+            courses = [item for item in section["items"] if not item.get("cv_certification")]
+            if certifications:
+                visible.append({**section, "id": "certificaciones", "title": "Certificaciones",
+                                "items": certifications})
+            if courses:
+                visible.append({**section, "title": "Cursos", "items": courses})
+        else:
+            visible.append(section)
+    return visible
+
+
+def _section(section, children=(), reserved=()):
     key, label = _text(section["id"]), _text(section["title"])
-    items = "".join(_item(item) for item in section["items"])
-    aliases = {"formacion": ("estudios",), "cursos": ("movilidad", "movilidad-logros")}.get(key, ())
-    legacy_anchor = "".join(f'<span id="{slug}" class="legacy-anchor" aria-hidden="true"></span>' for slug in aliases)
+    nested = bool(section.get("parent"))
+    heading, card_heading = ("h3", "h4") if nested else ("h2", "h3")
+    items = "".join(_item(item, card_heading) for item in section["items"])
+    aliases = {"formacion": ("estudios",), "certificaciones": ("movilidad", "movilidad-logros")}.get(key, ())
+    legacy_anchor = "".join(
+        f'<span id="{slug}" class="legacy-anchor" aria-hidden="true"></span>'
+        for slug in aliases if slug not in reserved
+    )
+    if key == "proyectos" and len(section["items"]) > 1:
+        items = (
+            '<div class="project-controls" hidden aria-label="Selector de proyectos">'
+            '<button type="button" aria-controls="project-track" aria-label="Proyecto anterior" data-project="-1">←</button>'
+            '<span class="project-count" role="status" aria-atomic="true"></span>'
+            '<button type="button" aria-controls="project-track" aria-label="Proyecto siguiente" data-project="1">→</button></div>'
+            '<div class="cards project-track" id="project-track" tabindex="0" role="region" '
+            'aria-label="Proyectos, usa las flechas izquierda y derecha">'
+            + items + '</div>'
+        )
+    else:
+        items = f'<div class="cards">{items}</div>' if items else ""
+    inner = "".join(_section(child, reserved=reserved) for child in children)
     return (
-        f'<section class="section" id="{key}" aria-labelledby="titulo-{key}">'
-        f'<div class="container">{legacy_anchor}'
-        f'<header class="section-heading"><h2 id="titulo-{key}">{label}</h2></header>'
-        f'<div class="cards">{items}</div></div></section>'
+        f'<section class="{"subsection" if nested else "section"}" id="{key}" aria-labelledby="titulo-{key}">'
+        f'<div class="{"subsection-inner" if nested else "container"}">{legacy_anchor}'
+        f'<header class="section-heading"><{heading} id="titulo-{key}">{label}</{heading}></header>'
+        f'{items}{inner}</div></section>'
     )
 
 
 def render_web(data, root: Path) -> str:
     """Return always-visible HTML, with no client-side content dependency."""
     profile = data["profile"]
-    sections = [section for section in data["sections"] if section["items"]]
+    sections = _web_sections(data["sections"])
+    top = [s for s in sections if not s.get("parent")]
+    reserved = {s["id"] for s in sections}
     nav = ['<a href="#sobre-mi">Sobre mí</a>']
-    for section in sections:
+    for section in top:
         if section["id"] in {"experiencia", "formacion", "proyectos", "cursos", "habilidades"}:
             nav.append(f'<a href="#{_text(section["id"])}">{_text(section["title"])}</a>')
     links = "".join(f"<li>{_link(link)}</li>" for link in profile.get("links", []))
@@ -128,6 +187,9 @@ def render_web(data, root: Path) -> str:
             '<a href="#proyectos" class="btn">Ver proyectos</a>'
             if any(section["id"] == "proyectos" for section in sections) else ""
         ),
-        sections="".join(_section(section) for section in sections),
+        sections="".join(
+            _section(section, [s for s in sections if s.get("parent") == section["id"]], reserved)
+            for section in top
+        ),
         contact=contact,
     )
