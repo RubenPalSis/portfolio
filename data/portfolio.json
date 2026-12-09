@@ -17,8 +17,8 @@
     {
       "id": "experiencia",
       "title": "Experiencia",
-      "cv_coaching_since": "Desde septiembre de 2022",
-      "cv_coaching": [
+      "coaching_since": "Desde septiembre de 2022",
+      "coaching_teams": [
         { "label": "Old School Basket" },
         { "title": "Dominicos", "label": "Baloncesto Dominicos" },
         { "title": "Casademont Zaragoza", "label": "Casademont Zaragoza Cantera" }

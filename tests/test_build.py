@@ -99,6 +99,13 @@ class BuildTest(unittest.TestCase):
         training = html.split('<section class="section" id="formacion"', 1)[1].split('<section class="section" id="proyectos"', 1)[0]
         self.assertIn('id="cursos"', training)
         self.assertIn("Permiso de conducir B y vehículo propio", training)
+        certifications, web_courses = training.split('<section class="subsection" id="cursos"', 1)
+        self.assertIn('id="certificaciones"', certifications)
+        self.assertIn('id="movilidad"', certifications)
+        self.assertLess(certifications.index("Permiso de conducir B y vehículo propio"),
+                        certifications.index("Curso de Entrenador Nivel 1"))
+        self.assertNotIn("Curso de Entrenador Nivel 1", web_courses)
+        self.assertIn("AI Fluency for Educators", web_courses)
         self.assertIn("https://baloncestodominicos.com/", html)
         self.assertTrue((self.output / "img/dominicos-portada.jpg").is_file())
         self.assertIn("https://baloncestodominicos.com/", [
@@ -170,13 +177,15 @@ class BuildTest(unittest.TestCase):
         self.assertIn("Building with the Claude API - Anthropic - 2026", education)
         self.assertNotIn("AI Fluency for Educators", education)
         self.assertEqual(printed.count("Permiso de conducir B y vehículo propio"), 1)
-        self.assertIn("Cursos y certificaciones", site)
+        self.assertIn("Certificaciones", site)
         self.assertIn("Entrenador de baloncesto · Desde septiembre de 2022 Equipos:", printed)
         self.assertEqual(printed.count("Entrenador de baloncesto"), 1)
         teams = ["Old School Basket", "Baloncesto Dominicos", "Casademont Zaragoza Cantera"]
         coach_block = printed.split("Entrenador de baloncesto · Desde septiembre de 2022 Equipos:", 1)[1]
         self.assertEqual([coach_block.index(t) for t in teams], sorted(coach_block.index(t) for t in teams))
-        self.assertNotIn("Old School Basket", site)
+        self.assertIn("Old School Basket", site)
+        self.assertIn("Desde septiembre de 2022", site)
+        self.assertIn("Agosto 2025 – Actualidad", site)
         for job in sections["experiencia"]["items"]:
             if summary := job.get("cv_summary"):
                 self.assertIn(summary, printed)

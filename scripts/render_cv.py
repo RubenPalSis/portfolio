@@ -55,7 +55,7 @@ SIDEBAR_SECTIONS = AWARD_SECTIONS | {"proyectos", "certificaciones", "movilidad"
 def _cv_experience(section):
     items = section["items"]
     titles = {item["title"] for item in items}
-    teams = section.get("cv_coaching", ())
+    teams = section.get("coaching_teams", ())
     grouped = {team["title"] for team in teams if "title" in team}
     labels = [team["label"] for team in teams if "title" not in team or team["title"] in titles]
     result = []
@@ -68,7 +68,7 @@ def _cv_experience(section):
     if labels:
         result.append({
             "title": "Entrenador de baloncesto", "description": "Equipos:",
-            "details": labels, "inline_date": section.get("cv_coaching_since"),
+            "details": labels, "inline_date": section.get("coaching_since"),
         })
     return {**section, "items": result}
 

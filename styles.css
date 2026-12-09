@@ -192,11 +192,11 @@ a, button { -webkit-tap-highlight-color: transparent; }
   border-top: .22rem solid var(--accent);
   text-align: center;
 }
-#cursos .cards {
+:is(#cursos, #certificaciones) .cards {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   align-items: stretch;
 }
-#cursos .card-header::before {
+:is(#cursos, #certificaciones) .card-header::before {
   content: "✦" / "";
   display: grid;
   place-items: center;
@@ -208,7 +208,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   width: 2.25rem;
   margin: 0 auto .65rem;
 }
-#cursos .card-header :is(h3, h4) { font-size: clamp(1rem, 1.8vw, 1.18rem); }
+:is(#cursos, #certificaciones) .card-header :is(h3, h4) { font-size: clamp(1rem, 1.8vw, 1.18rem); }
 #cursos .item-subtitle { font-size: .9rem; color: var(--secondary); }
 #cursos .item-links, #formacion .item-links { justify-content: center; }
 
@@ -337,7 +337,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .hero { min-height: auto; flex-direction: column; align-items: center; text-align: center; gap: 1.7rem; padding-block: 2.4rem 3.2rem; }
   .hero-image { width: min(70%, 17.5rem); margin-left: 0; }
   .hero-buttons { justify-content: center; }
-  #cursos .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  :is(#cursos, #certificaciones) .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
   #cursos .card-content { padding-inline: .75rem; }
 }
 

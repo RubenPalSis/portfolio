@@ -113,6 +113,21 @@ class BrowserTest(unittest.TestCase):
             page.wait_for_function("document.querySelector('.project-count').textContent === '3 / 5'")
             self.assertTrue(page.locator("#formacion #cursos").count() == 1)
 
+    def test_web_certifications_and_coaching(self):
+        for width in (360, 1320):
+            page = self.page(width, 900, java_script_enabled=False)
+            coach = page.locator("#experiencia article").filter(has_text="Old School Basket")
+            expect(coach.get_by_role("heading", name="Entrenador de baloncesto")).to_be_visible()
+            expect(coach).to_contain_text("Desde septiembre de 2022")
+            expect(coach).to_contain_text("Casademont Zaragoza Cantera")
+            self.assertEqual(
+                page.locator("#certificaciones article h4").all_text_contents(),
+                ["Permiso de conducir B y vehículo propio", "Curso de Entrenador Nivel 1"],
+            )
+            expect(page.locator("#cursos article")).to_have_count(18)
+            expect(page.locator("#cursos").get_by_role("link", name="Ver certificado de Excel")).to_be_visible()
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width + 1)
+
     def test_desktop_and_without_javascript(self):
         page = self.page(1440, 900, java_script_enabled=False)
         self.assertTrue(page.locator("#navegacion-principal").get_by_role("link", name="Proyectos").is_visible())

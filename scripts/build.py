@@ -100,9 +100,9 @@ def load_content(path, root=ROOT):
     ids = set()
     sections = []
     for section in array(data["sections"], "sections"):
-        object_fields(section, {"parent", "cv_coaching", "cv_coaching_since"}, {"id", "title", "items"})
+        object_fields(section, {"parent", "coaching_teams", "coaching_since"}, {"id", "title", "items"})
         section_id = string(section["id"], "id")
-        if not re.fullmatch(r"[a-z][a-z0-9-]*", section_id) or section_id in ids or section_id in {"inicio", "contacto", "sobre-mi"}:
+        if not re.fullmatch(r"[a-z][a-z0-9-]*", section_id) or section_id in ids or section_id in {"inicio", "contacto", "sobre-mi", "certificaciones"}:
             raise ValueError(f"ID de sección inválido, reservado o duplicado: {section_id}")
         ids.add(section_id)
         title = string(section["title"], "title")
@@ -133,18 +133,18 @@ def load_content(path, root=ROOT):
         normalized = {"id": section_id, "title": title, "items": items}
         if "parent" in section:
             normalized["parent"] = string(section["parent"], "parent")
-        if "cv_coaching_since" in section:
-            if "cv_coaching" not in section:
-                raise ValueError("cv_coaching_since requiere cv_coaching")
-            normalized["cv_coaching_since"] = string(section["cv_coaching_since"], "cv_coaching_since")
-        if "cv_coaching" in section:
+        if "coaching_since" in section:
+            if "coaching_teams" not in section:
+                raise ValueError("coaching_since requiere coaching_teams")
+            normalized["coaching_since"] = string(section["coaching_since"], "coaching_since")
+        if "coaching_teams" in section:
             if section_id != "experiencia":
-                raise ValueError("cv_coaching solo se admite en Experiencia")
+                raise ValueError("coaching_teams solo se admite en Experiencia")
             teams = []
-            for team in array(section["cv_coaching"], "cv_coaching"):
+            for team in array(section["coaching_teams"], "coaching_teams"):
                 object_fields(team, {"title"}, {"label"})
                 teams.append({key: string(value, key) for key, value in team.items()})
-            normalized["cv_coaching"] = teams
+            normalized["coaching_teams"] = teams
         sections.append(normalized)
 
     parents = {s["id"] for s in sections if "parent" not in s}

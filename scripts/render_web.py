@@ -79,12 +79,47 @@ def _item(item, heading="h3"):
     ])
 
 
+def _web_sections(sections):
+    visible = []
+    for section in sections:
+        if section["id"] == "experiencia" and section.get("coaching_teams"):
+            by_title = {item["title"]: item for item in section["items"]}
+            teams, grouped = [], set()
+            for team in section["coaching_teams"]:
+                source = team.get("title")
+                if source and source not in by_title:
+                    continue
+                entry = by_title.get(source, {})
+                if source:
+                    grouped.add(source)
+                details = " · ".join(filter(None, (entry.get("date"), entry.get("description"))))
+                teams.append(f'{team["label"]}: {details}' if details else team["label"])
+            items = [item for item in section["items"] if item["title"] not in grouped]
+            if teams:
+                items.append({
+                    "title": "Entrenador de baloncesto", "date": section.get("coaching_since"),
+                    "description": "Equipos:", "details": teams,
+                })
+            visible.append({**section, "items": items})
+        elif section["id"] == "cursos":
+            certifications = [item for item in section["items"] if item.get("cv_certification")]
+            courses = [item for item in section["items"] if not item.get("cv_certification")]
+            if certifications:
+                visible.append({**section, "id": "certificaciones", "title": "Certificaciones",
+                                "items": certifications})
+            if courses:
+                visible.append({**section, "title": "Cursos", "items": courses})
+        else:
+            visible.append(section)
+    return visible
+
+
 def _section(section, children=(), reserved=()):
     key, label = _text(section["id"]), _text(section["title"])
     nested = bool(section.get("parent"))
     heading, card_heading = ("h3", "h4") if nested else ("h2", "h3")
     items = "".join(_item(item, card_heading) for item in section["items"])
-    aliases = {"formacion": ("estudios",), "cursos": ("movilidad", "movilidad-logros")}.get(key, ())
+    aliases = {"formacion": ("estudios",), "certificaciones": ("movilidad", "movilidad-logros")}.get(key, ())
     legacy_anchor = "".join(
         f'<span id="{slug}" class="legacy-anchor" aria-hidden="true"></span>'
         for slug in aliases if slug not in reserved
@@ -113,7 +148,7 @@ def _section(section, children=(), reserved=()):
 def render_web(data, root: Path) -> str:
     """Return always-visible HTML, with no client-side content dependency."""
     profile = data["profile"]
-    sections = data["sections"]
+    sections = _web_sections(data["sections"])
     top = [s for s in sections if not s.get("parent")]
     reserved = {s["id"] for s in sections}
     nav = ['<a href="#sobre-mi">Sobre mí</a>']
