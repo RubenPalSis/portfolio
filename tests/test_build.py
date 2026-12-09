@@ -145,16 +145,17 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(len(pdf.pages), 1)
         printed, = pdf_text(pdf)
         self.assertLess(printed.index("PROYECTOS"), printed.index("CERTIFICACIONES"))
-        self.assertIn("Ciberseguridad y Hacking Ético - 2026", printed)
+        self.assertIn("Ciberseguridad y Hacking Ético - BIG school - 2026", printed)
         self.assertNotIn("CURSOS Y CERTIFICACIONES", printed)
         self.assertNotIn("MOVILIDAD", printed)
         sidebar = printed.split("CERTIFICACIONES", 1)[1].split("SOBRE MÍ", 1)[0]
         self.assertIn("Permiso de conducir B y vehículo propio", sidebar)
-        self.assertNotIn("Curso de Entrenador Nivel 1", sidebar)
+        self.assertIn("Curso de Entrenador Nivel 1 - Federación Aragonesa de Baloncesto - 2023", sidebar)
         self.assertNotIn("Ciberseguridad", sidebar)
         education = printed.split("FORMACIÓN", 1)[1]
-        self.assertIn("CURSOS", education)
-        self.assertIn("Curso de Entrenador Nivel 1 - 2023 Federación Aragonesa de Baloncesto", education)
+        self.assertNotIn("CURSOS", printed)
+        self.assertNotIn("Curso de Entrenador Nivel 1", education)
+        self.assertIn("Excel Avanzado - Fundación Piquer - 2025", education)
         courses = sections["cursos"]["items"]
         for item in courses:
             self.assertIn(item["title"], site)
@@ -165,7 +166,7 @@ class BuildTest(unittest.TestCase):
         anthropic = [item["title"] for item in courses if item.get("subtitle") == "Anthropic"]
         self.assertEqual(len(anthropic), 13)
         self.assertEqual(len(set(anthropic)), len(anthropic))
-        self.assertIn("Building with the Claude API - 2026", education)
+        self.assertIn("Building with the Claude API - Anthropic - 2026", education)
         self.assertNotIn("AI Fluency for Educators", education)
         self.assertEqual(printed.count("Permiso de conducir B y vehículo propio"), 1)
         self.assertIn("Cursos y certificaciones", site)
@@ -261,10 +262,10 @@ class BuildTest(unittest.TestCase):
             page.extract_text(visitor_text=visit)
         self.assertEqual(len(body_sizes), 1)
         for section in self.data["sections"]:
-            if section["id"] == "habilidades":
+            if section["id"] in {"habilidades", "cursos"}:
                 continue
             # An overview section that is in the sidebar may be uppercase.
-            title = ("Cursos" if section["id"] == "cursos" else section["title"]).casefold()
+            title = section["title"].casefold()
             first = section["items"][0]["title"].casefold()
             self.assertTrue(any(title in p.casefold() and first in p.casefold() for p in pages), title)
 

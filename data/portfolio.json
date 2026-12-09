@@ -197,13 +197,12 @@
         {
           "title": "Excel Avanzado",
           "cv_featured": true,
-          "subtitle": "Academia Piquer – INAEM · 100 horas",
+          "subtitle": "Fundación Piquer · INAEM · 100 horas",
           "date": "Septiembre – Octubre 2025"
         },
         {
           "title": "Curso de Entrenador Nivel 1",
-          "cv_featured": true,
-          "cv_show_provider": true,
+          "cv_certification": true,
           "subtitle": "Federación Aragonesa de Baloncesto",
           "date": "Mayo – Julio 2023"
         },

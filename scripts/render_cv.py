@@ -74,10 +74,10 @@ def _cv_experience(section):
 
 
 def _cv_sections(sections):
-    visible, certifications = [], []
+    visible, certifications, training = [], [], []
     for section in sections:
         section_id = section["id"]
-        if not section["items"] or section_id.split("-", 1)[0] == "habilidades":
+        if (not section["items"] and section_id != "formacion") or section_id.split("-", 1)[0] == "habilidades":
             continue
         if section_id == "experiencia":
             visible.append(_cv_experience(section))
@@ -103,23 +103,33 @@ def _cv_sections(sections):
                 else:
                     year = re.search(r"\b[0-9]{4}$", item.get("date", ""))
                     suffix = year.group() if year else item.get("date")
-                    suffix = suffix or item.get("subtitle")
+                    provider = item.get("subtitle", "").split(" · ", 1)[0]
+                    suffix = " - ".join(filter(None, (provider, suffix)))
                 destination = certifications if section_id == "cursos" and item.get("cv_certification") else items
                 destination.append({
                     "title": item["title"], "links": item.get("links", ()) if section_id == "proyectos" else (),
                     "compact": True, "suffix": suffix,
-                    "provider": item.get("subtitle") if item.get("cv_show_provider") else None,
                 })
-            if items:
-                title = "Cursos" if section_id == "cursos" else section["title"]
-                visible.append({**section, "title": title, "items": items})
+            if section_id == "cursos":
+                training.extend(items)
+            elif items:
+                visible.append({**section, "items": items})
         else:
             visible.append(section)
+    if training:
+        education = next((section for section in visible if section["id"] == "formacion"), None)
+        if education is None:
+            visible.append({"id": "formacion", "title": "Formación", "items": training})
+        else:
+            education["items"].extend(training)
     # Keep the CV sidebar order independent of the web navigation.
     if certifications:
         visible.append({"id": "certificaciones", "title": "Certificaciones", "items": certifications})
     sidebar_order = {"proyectos": 1, "certificaciones": 2}
-    return sorted(visible, key=lambda section: sidebar_order.get(section["id"], 0))
+    return sorted(
+        (section for section in visible if section["items"]),
+        key=lambda section: sidebar_order.get(section["id"], 0),
+    )
 
 
 def _register_fonts():
@@ -228,8 +238,6 @@ def _item_blocks(item, styles):
         kind = item.get("suffix")
         if kind:
             caption += f' <font name="CVSans" color="{styles["meta"].textColor.hexval()}">- {escape(kind)}</font>'
-        if provider := item.get("provider"):
-            caption += f'<br/><font name="CVSans" color="{styles["meta"].textColor.hexval()}">{escape(provider)}</font>'
         block = Paragraph(caption, styles["compact_title"])
         block.keepWithNext = False
         return [block]
