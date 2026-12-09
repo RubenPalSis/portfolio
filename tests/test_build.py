@@ -1,0 +1,145 @@
+import copy
+import json
+import re
+import sys
+import tempfile
+import unittest
+from html import unescape
+from pathlib import Path
+from unittest.mock import patch
+
+from pypdf import PdfReader
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from build import CV_NAME, build_site
+
+SOURCE = ROOT / "data/portfolio.json"
+
+
+def text(value):
+    return " ".join(unescape(re.sub(r"<[^>]*>", " ", value)).split())
+
+
+def pdf_text(reader):
+    return [" ".join((p.extract_text() or "").split()) for p in reader.pages]
+
+
+class BuildTest(unittest.TestCase):
+    def setUp(self):
+        cache = tempfile.TemporaryDirectory()
+        self.addCleanup(cache.cleanup)
+        self.temp = Path(cache.name)
+        self.output = self.temp / "portfolio"
+        self.data_path = self.temp / "test.json"
+        self.data = json.loads(SOURCE.read_text(encoding="utf-8"))
+
+    def regenerate(self):
+        self.data_path.write_text(json.dumps(self.data, ensure_ascii=False), encoding="utf-8")
+        build_site(self.data_path, self.output)
+        return (
+            text((self.output / "index.html").read_text(encoding="utf-8")),
+            PdfReader(self.output / CV_NAME, strict=True),
+        )
+
+    def assertBoth(self, website, reader, *values):
+        pdf = " ".join(pdf_text(reader))
+        for value in values:
+            self.assertIn(value, website)
+            self.assertIn(value, pdf)
+
+    def test_edit_move_delete_and_empty_section(self):
+        projects = next(s["items"] for s in self.data["sections"] if s["id"] == "proyectos")
+        temp_project = {
+            "title": "ZPProyecto Temporal 910",
+            "description": "Descripcion de prueba original ZX910",
+            "technologies": ["TecnologiaZX910"],
+        }
+        projects.insert(0, temp_project)
+        self.data["sections"].append({"id": "test-empty", "title": "Seccion sin fichas 910", "items": []})
+        site, pdf = self.regenerate()
+        self.assertBoth(site, pdf, *[temp_project[k] for k in ("title", "description")], "TecnologiaZX910")
+        self.assertNotIn("Seccion sin fichas 910", site + " ".join(pdf_text(pdf)))
+        for output in (site, " ".join(pdf_text(pdf))):
+            self.assertLess(output.index(temp_project["title"]), output.index("GestionaTeam"))
+
+        temp_project.update(title="Proyecto Renombrado ZX910", description="Nueva descripcion ZX910")
+        projects.append(projects.pop(0))
+        site, pdf = self.regenerate()
+        self.assertBoth(site, pdf, temp_project["title"], temp_project["description"])
+        for output in (site, " ".join(pdf_text(pdf))):
+            self.assertNotIn("ZPProyecto Temporal 910", output)
+            self.assertNotIn("Descripcion de prueba original ZX910", output)
+            self.assertGreater(output.index(temp_project["title"]), output.index("DominicosWeb"))
+
+        projects.pop()
+        site, pdf = self.regenerate()
+        for value in temp_project.values():
+            if isinstance(value, str):
+                self.assertNotIn(value, site + " ".join(pdf_text(pdf)))
+        self.assertNotIn("TecnologiaZX910", site + " ".join(pdf_text(pdf)))
+
+    def test_build_keeps_previous_outputs_if_pdf_fails(self):
+        self.regenerate()
+        before = {name: (self.output / name).read_bytes() for name in ("index.html", CV_NAME)}
+        self.data["profile"]["summary"] = "Esto no debe alcanzar la salida si falla la compilación."
+        for error in (RuntimeError("PDF fallido"), None):
+            with patch("build.build_pdf", side_effect=error):
+                with self.assertRaises((RuntimeError, ValueError)):
+                    self.regenerate()
+            for name, contents in before.items():
+                self.assertEqual(contents, (self.output / name).read_bytes())
+
+    def test_three_pages_heading_links_type_and_first_page_only(self):
+        profile = self.data["profile"]
+        projects = self.data["sections"][0]["items"]
+        for n in range(20):
+            projects.append({
+                "title": f"Proyecto prueba bloque {n:02}",
+                "subtitle": "Subtitulo para paginacion",
+                "description": ("Contenido ficticio para una ficha breve y legible. " * 3).strip(),
+                "technologies": ["TecnologiaXYZ", "FrameworkXYZ"],
+                "links": [{"label": f"Recurso ficticio {n:02}", "url": "https://example.org/cv"}],
+            })
+        site, pdf = self.regenerate()
+        pages = pdf_text(pdf)
+        self.assertGreaterEqual(len(pages), 3)
+        self.assertBoth(site, pdf, "Proyecto prueba bloque 00", "Proyecto prueba bloque 19")
+        self.assertIn(profile["name"].casefold(), pages[0].casefold())
+        self.assertTrue(len(pdf.pages[0].images) >= 1)
+        for page, page_text in zip(pdf.pages[1:], pages[1:]):
+            self.assertNotIn(profile["name"].casefold(), page_text.casefold())
+            self.assertNotIn("contacto", page_text.casefold())
+            self.assertEqual(len(page.images), 0)
+        annotations = [
+            obj.get_object().get("/A", {})
+            for p in pdf.pages
+            for obj in p.get("/Annots", [])
+        ]
+        self.assertIn("https://example.org/cv", [a.get("/URI") for a in annotations])
+        for n in range(20):
+            page = next(p for p in pages if f"Proyecto prueba bloque {n:02}" in p)
+            self.assertIn(f"Recurso ficticio {n:02}", page)
+        body_sizes = set()
+        for page in pdf.pages:
+            def visit(fragment, cm, tm, font, size):
+                if "Contenido ficticio para una ficha" in fragment:
+                    body_sizes.add(round(size, 1))
+            page.extract_text(visitor_text=visit)
+        self.assertEqual(len(body_sizes), 1)
+        for section in self.data["sections"]:
+            # An overview section that is in the sidebar may be uppercase.
+            title, first = section["title"].casefold(), section["items"][0]["title"].casefold()
+            self.assertTrue(any(title in p.casefold() and first in p.casefold() for p in pages), title)
+
+    def test_safe_paths_and_public_files(self):
+        self.regenerate()
+        assets = [p.relative_to(self.output).as_posix() for p in self.output.rglob("*") if p.is_file()]
+        self.assertNotIn("data/portfolio.json", assets)
+        self.assertNotIn("img/Excel_Piquer.pdf", assets)
+        self.assertIn("123456/index.html", assets)
+        invalid = copy.deepcopy(self.data)
+        invalid["profile"]["links"].append({"label": "mal", "url": "javascript:alert(1)"})
+        self.data = invalid
+        with self.assertRaises(ValueError):
+            self.regenerate()

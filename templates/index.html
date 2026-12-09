@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$page_title</title>
+  <meta name="description" content="$metadata">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="$page_title">
+  <meta property="og:description" content="$metadata">
+  <meta property="og:url" content="https://rubenpalsis.github.io/portfolio/">
+  <link rel="canonical" href="https://rubenpalsis.github.io/portfolio/">
+  <link rel="icon" type="image/png" href="img/Perfil.png">
+  <link rel="apple-touch-icon" href="img/Perfil.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="logo" href="#sobre-mi">$name</a>
+      <button class="mobile-menu-btn" type="button" aria-controls="navegacion-principal" aria-expanded="false" hidden>Menú</button>
+      <nav id="navegacion-principal" class="nav-links" aria-label="Navegación principal">$navigation</nav>
+    </div>
+  </header>
+  <main id="contenido" tabindex="-1">
+    <section class="hero container" id="sobre-mi" aria-labelledby="nombre">
+      $portrait
+      <div class="hero-content">
+        $location
+        <h1 id="nombre">$name</h1>
+        $professional_title
+        $summary
+        <div class="hero-buttons">$project_link<a href="CV_Ruben_Palacio.pdf" class="btn-outline" download>Descargar CV</a></div>
+      </div>
+    </section>
+    $sections
+  </main>
+  $contact
+  <dialog id="galeria" class="lightbox" aria-label="Vista ampliada" aria-describedby="galeria-pie">
+    <button class="lightbox-close" type="button" aria-label="Cerrar imagen ampliada">Cerrar <span aria-hidden="true">×</span></button>
+    <figure>
+      <img alt="">
+      <figcaption id="galeria-pie"></figcaption>
+    </figure>
+    <div class="lightbox-actions">
+      <button type="button" data-direction="-1" aria-label="Imagen anterior">← Anterior</button>
+      <button type="button" data-direction="1" aria-label="Imagen siguiente">Siguiente →</button>
+    </div>
+  </dialog>
+</body>
+</html>
