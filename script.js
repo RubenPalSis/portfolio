@@ -6,7 +6,7 @@ function initNavigation() {
   const nav = document.getElementById(button.getAttribute('aria-controls'));
   if (!nav) return;
 
-  const mobile = window.matchMedia('(max-width: 56rem)');
+  const mobile = window.matchMedia('(max-width: 65rem)');
   function setExpanded(expanded, restoreFocus = false) {
     button.setAttribute('aria-expanded', String(expanded));
     if (restoreFocus) button.focus();

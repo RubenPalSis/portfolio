@@ -69,16 +69,16 @@ def _typography(dark=False):
         else (INK, colors.HexColor("#203f43"), MUTED, colors.HexColor("#246255"))
     )
     common = dict(fontName="CVSans", textColor=ink, fontSize=10.2, leading=13.2)
-    body = ParagraphStyle("Body", **common, spaceAfter=3, allowWidows=0, allowOrphans=0)
+    body = ParagraphStyle("Body", **common, spaceAfter=2, allowWidows=0, allowOrphans=0)
     return {
         "heading": ParagraphStyle(
             "Section", parent=body, fontName="CVSansBold", textColor=heading,
-            fontSize=14, leading=18, spaceBefore=11, spaceAfter=6,
+            fontSize=14, leading=18, spaceBefore=10, spaceAfter=5,
             keepWithNext=True,
         ),
         "title": ParagraphStyle(
             "Entry", parent=body, fontName="CVSansBold", textColor=heading,
-            fontSize=11.4, leading=15, spaceBefore=5, spaceAfter=1,
+            fontSize=11.4, leading=15, spaceBefore=3, spaceAfter=1,
             keepWithNext=True,
         ),
         "meta": ParagraphStyle(
@@ -87,10 +87,10 @@ def _typography(dark=False):
         ),
         "body": body,
         "bullet": ParagraphStyle(
-            "Bullet", parent=body, leftIndent=11, bulletIndent=1, spaceAfter=3,
+            "Bullet", parent=body, leftIndent=11, bulletIndent=1, spaceAfter=2,
             bulletFontName="CVSans", bulletFontSize=10.2,
         ),
-        "links": ParagraphStyle("Links", parent=body, textColor=link, spaceAfter=4),
+        "links": ParagraphStyle("Links", parent=body, textColor=link, spaceAfter=3),
         "header_role": ParagraphStyle(
             "HeaderRole", parent=body, fontName="CVSansBold", textColor=DARK,
             fontSize=11.4, leading=15, spaceAfter=0,

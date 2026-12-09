@@ -78,8 +78,8 @@ def _item(item):
 def _section(section):
     key, label = _text(section["id"]), _text(section["title"])
     items = "".join(_item(item) for item in section["items"])
-    legacy = {"formacion": "estudios", "movilidad": "movilidad-logros"}.get(key)
-    legacy_anchor = f'<span id="{legacy}" class="legacy-anchor" aria-hidden="true"></span>' if legacy else ""
+    aliases = {"formacion": ("estudios",), "cursos": ("movilidad", "movilidad-logros")}.get(key, ())
+    legacy_anchor = "".join(f'<span id="{slug}" class="legacy-anchor" aria-hidden="true"></span>' for slug in aliases)
     return (
         f'<section class="section" id="{key}" aria-labelledby="titulo-{key}">'
         f'<div class="container">{legacy_anchor}'
@@ -92,9 +92,9 @@ def render_web(data, root: Path) -> str:
     """Return always-visible HTML, with no client-side content dependency."""
     profile = data["profile"]
     sections = [section for section in data["sections"] if section["items"]]
-    nav = []
+    nav = ['<a href="#sobre-mi">Sobre mí</a>']
     for section in sections:
-        if section["id"] in {"proyectos", "experiencia", "formacion", "estudios", "habilidades", "movilidad"}:
+        if section["id"] in {"experiencia", "formacion", "proyectos", "cursos", "habilidades"}:
             nav.append(f'<a href="#{_text(section["id"])}">{_text(section["title"])}</a>')
     links = "".join(f"<li>{_link(link)}</li>" for link in profile.get("links", []))
     location = profile.get("location")

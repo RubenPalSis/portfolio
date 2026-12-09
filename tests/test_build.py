@@ -79,6 +79,16 @@ class BuildTest(unittest.TestCase):
                 self.assertNotIn(value, site + " ".join(pdf_text(pdf)))
         self.assertNotIn("TecnologiaZX910", site + " ".join(pdf_text(pdf)))
 
+    def test_experience_education_projects_and_mobility(self):
+        site, pdf = self.regenerate()
+        for output in (site, " ".join(pdf_text(pdf))):
+            self.assertLess(output.index("ZierzoWare"), output.index("Grado Superior en Desarrollo"))
+            self.assertLess(output.index("Grado Superior en Desarrollo"), output.index("GestionaTeam"))
+            self.assertLess(output.index("DominicosWeb"), output.index("Permiso de conducir B y vehículo propio"))
+            self.assertEqual(output.count("Permiso de conducir B y vehículo propio"), 1)
+        html = (self.output / "index.html").read_text(encoding="utf-8")
+        self.assertIn("Permiso de conducir B y vehículo propio", html.split('id="cursos"',1)[1].split('</section>',1)[0])
+
     def test_build_keeps_previous_outputs_if_pdf_fails(self):
         self.regenerate()
         before = {name: (self.output / name).read_bytes() for name in ("index.html", CV_NAME)}
@@ -92,7 +102,7 @@ class BuildTest(unittest.TestCase):
 
     def test_three_pages_heading_links_type_and_first_page_only(self):
         profile = self.data["profile"]
-        projects = self.data["sections"][0]["items"]
+        projects = next(s["items"] for s in self.data["sections"] if s["id"] == "proyectos")
         for n in range(20):
             projects.append({
                 "title": f"Proyecto prueba bloque {n:02}",
