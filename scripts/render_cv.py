@@ -68,7 +68,7 @@ def _cv_experience(section):
     if labels:
         result.append({
             "title": "Entrenador de baloncesto", "description": "Equipos:",
-            "details": labels,
+            "details": labels, "inline_date": section.get("cv_coaching_since"),
         })
     return {**section, "items": result}
 
@@ -231,7 +231,11 @@ def _item_blocks(item, styles):
         block = Paragraph(caption, styles["compact_title"])
         block.keepWithNext = False
         return [block]
-    blocks = [_p(item["title"], styles["title"])]
+    if since := item.get("inline_date"):
+        caption = f'{escape(item["title"])} <font name="CVSans" color="{styles["meta"].textColor.hexval()}">· {escape(since)}</font>'
+        blocks = [Paragraph(caption, styles["title"])]
+    else:
+        blocks = [_p(item["title"], styles["title"])]
     meta = " | ".join(x for x in (item.get("subtitle"), item.get("date")) if x)
     if meta:
         blocks.append(_p(meta, styles["meta"]))

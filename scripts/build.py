@@ -100,7 +100,7 @@ def load_content(path, root=ROOT):
     ids = set()
     sections = []
     for section in array(data["sections"], "sections"):
-        object_fields(section, {"parent", "cv_coaching"}, {"id", "title", "items"})
+        object_fields(section, {"parent", "cv_coaching", "cv_coaching_since"}, {"id", "title", "items"})
         section_id = string(section["id"], "id")
         if not re.fullmatch(r"[a-z][a-z0-9-]*", section_id) or section_id in ids or section_id in {"inicio", "contacto", "sobre-mi"}:
             raise ValueError(f"ID de sección inválido, reservado o duplicado: {section_id}")
@@ -133,6 +133,10 @@ def load_content(path, root=ROOT):
         normalized = {"id": section_id, "title": title, "items": items}
         if "parent" in section:
             normalized["parent"] = string(section["parent"], "parent")
+        if "cv_coaching_since" in section:
+            if "cv_coaching" not in section:
+                raise ValueError("cv_coaching_since requiere cv_coaching")
+            normalized["cv_coaching_since"] = string(section["cv_coaching_since"], "cv_coaching_since")
         if "cv_coaching" in section:
             if section_id != "experiencia":
                 raise ValueError("cv_coaching solo se admite en Experiencia")

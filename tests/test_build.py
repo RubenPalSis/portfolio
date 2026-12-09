@@ -160,10 +160,10 @@ class BuildTest(unittest.TestCase):
                 self.assertIn(item["title"], education)
         self.assertEqual(printed.count("Permiso de conducir B y vehículo propio"), 1)
         self.assertIn("Cursos y certificaciones", site)
-        self.assertIn("Entrenador de baloncesto Equipos:", printed)
+        self.assertIn("Entrenador de baloncesto · Desde septiembre de 2022 Equipos:", printed)
         self.assertEqual(printed.count("Entrenador de baloncesto"), 1)
         teams = ["Old School Basket", "Baloncesto Dominicos", "Casademont Zaragoza Cantera"]
-        coach_block = printed.split("Entrenador de baloncesto Equipos:", 1)[1]
+        coach_block = printed.split("Entrenador de baloncesto · Desde septiembre de 2022 Equipos:", 1)[1]
         self.assertEqual([coach_block.index(t) for t in teams], sorted(coach_block.index(t) for t in teams))
         self.assertNotIn("Old School Basket", site)
         for job in sections["experiencia"]["items"]:

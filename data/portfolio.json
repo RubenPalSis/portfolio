@@ -17,6 +17,7 @@
     {
       "id": "experiencia",
       "title": "Experiencia",
+      "cv_coaching_since": "Desde septiembre de 2022",
       "cv_coaching": [
         { "label": "Old School Basket" },
         { "title": "Dominicos", "label": "Baloncesto Dominicos" },
