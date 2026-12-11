@@ -400,6 +400,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .item-copy p + .item-details { margin-top: .4rem; }
 .item-details li + li { margin-top: .3rem; }
 .item-details li::marker { color: var(--primary); }
+.item-details + .item-closing { margin-top: .5rem; }
 .tech-tags, .item-links {
   list-style: none;
   padding: 0;

@@ -219,7 +219,11 @@ class BrowserTest(unittest.TestCase):
             coach = page.locator("#experiencia article").filter(has_text="Old School Basket")
             expect(coach.get_by_role("heading", name="Entrenador de baloncesto")).to_be_visible()
             expect(coach).to_contain_text("Desde septiembre de 2022")
-            expect(coach).to_contain_text("Casademont Zaragoza Cantera")
+            self.assertEqual(coach.locator(".item-details li").all_text_contents(),
+                             ["Old School Basket", "Baloncesto Dominicos", "Casademont Zaragoza Cantera"])
+            expect(coach.locator(".item-details + .item-closing")).to_have_text(
+                "Organización, gestión y dirección de equipos de baloncesto; liderazgo, comunicación y resolución de problemas."
+            )
             self.assertEqual(
                 page.locator("#certificaciones article h4").all_text_contents(),
                 ["Permiso de conducir B y vehículo propio", "Curso de Entrenador Nivel 1"],

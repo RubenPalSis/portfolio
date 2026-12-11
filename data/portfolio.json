@@ -18,6 +18,7 @@
       "id": "experiencia",
       "title": "Experiencia",
       "coaching_period": { "start": "2022-09" },
+      "coaching_summary": "Organización, gestión y dirección de equipos de baloncesto; liderazgo, comunicación y resolución de problemas.",
       "coaching_teams": [
         { "label": "Old School Basket" },
         { "title": "Dominicos", "label": "Baloncesto Dominicos" },
@@ -46,8 +47,7 @@
             "Desarrollo y publicación de portales en la sede electrónica del Ayuntamiento, junto con mantenimiento de sitios y contenidos en WordPress y Drupal.",
             "Optimización y refactorización de código para mejorar rendimiento y compatibilidad; formularios, componentes interactivos e interfaces web adaptables y accesibles.",
             "Colaboración en el desarrollo de aplicaciones móviles para iOS y Android."
-          ],
-          "links": [{ "label": "Carta de recomendación del Ayuntamiento de Zaragoza", "url": "img/CartaRecomendacion_redacted.pdf" }]
+          ]
         },
         {
           "title": "Técnicas Radiofísicas S.L.U.",
@@ -80,8 +80,7 @@
         {
           "title": "Dominicos",
           "subtitle": "Entrenador de baloncesto",
-          "date": "Septiembre 2023 – Actualidad",
-          "description": "Organización, gestión y dirección de equipos de baloncesto; liderazgo, comunicación y resolución de problemas."
+          "date": "Septiembre 2023 – Actualidad"
         }
       ]
     },
@@ -301,6 +300,11 @@
             { "label": "Ver medallero oficial", "url": "https://skills.aragon.es/medallero-aragon-skills-2025/" },
             { "label": "Ver reconocimiento del Gobierno de Aragón", "url": "img/Palacio_Ruben_CertificacionAS.pdf" }
           ]
+        },
+        {
+          "title": "Carta de recomendación del Ayuntamiento de Zaragoza",
+          "description": "Por mi colaboración con la Oficina Técnica de Gobierno del Dato a través de EvelB.",
+          "links": [{ "label": "Ver carta de recomendación (PDF)", "url": "img/CartaRecomendacion_redacted.pdf" }]
         }
       ]
     },

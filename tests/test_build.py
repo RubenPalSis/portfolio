@@ -198,7 +198,7 @@ class BuildTest(unittest.TestCase):
         self.assertEqual([coach_block.index(t) for t in teams], sorted(coach_block.index(t) for t in teams))
         self.assertIn("Old School Basket", site)
         self.assertIn("Desde septiembre de 2022", site)
-        self.assertIn("Agosto 2025 – Actualidad", site)
+        self.assertNotIn("Agosto 2025 – Actualidad", site)
         for job in sections["experiencia"]["items"]:
             if summary := job.get("cv_summary"):
                 self.assertIn(summary, printed)
@@ -235,6 +235,17 @@ class BuildTest(unittest.TestCase):
                     self.assertIn(link["label"], site)
                     self.assertNotIn(link["label"], " ".join(pdf_text(pdf)))
                     self.assertFalse(any(uri and uri.endswith(link["url"]) for uri in uris))
+
+    def test_recommendation_is_only_in_recognitions_on_the_web(self):
+        _, pdf = self.regenerate()
+        html = (self.output / "index.html").read_text(encoding="utf-8")
+        experience, rest = html.split('<section class="section" id="formacion"', 1)
+        award = rest.split('id="reconocimientos"', 1)[1].split('id="proyectos"', 1)[0]
+        self.assertNotIn("CartaRecomendacion_redacted.pdf", experience)
+        self.assertIn('href="img/CartaRecomendacion_redacted.pdf"', award)
+        self.assertEqual(html.count('href="img/CartaRecomendacion_redacted.pdf"'), 1)
+        self.assertIn("Carta de recomendación del Ayuntamiento de Zaragoza", " ".join(pdf_text(pdf)))
+        self.assertTrue((self.output / "img/CartaRecomendacion_redacted.pdf").is_file())
 
     def test_build_keeps_previous_outputs_if_pdf_fails(self):
         self.regenerate()
