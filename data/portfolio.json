@@ -311,10 +311,10 @@
       "id": "habilidades",
       "title": "Habilidades",
       "items": [
-        { "title": "Lenguajes y web", "technologies": ["Java", "C#", "PHP", "SQL", "Python", "Dart", "JavaScript", "HTML", "CSS", "Node.js", "PWA", "SEO"] },
-        { "title": "Aplicaciones móviles", "technologies": ["Flutter", "Android Studio", "Android", "iOS"] },
+        { "title": "Lenguajes y web", "technologies": ["Java", "C#", "PHP", "SQL", "Python", "JavaScript", "HTML", "CSS", "Node.js"] },
+        { "title": "Aplicaciones móviles", "technologies": ["Flutter", "Android Studio", "Android", "iOS", "PWA", "Dart"] },
         { "title": "Bases de datos", "technologies": ["MySQL", "SQL Server", "NoSQL", "Firestore", "phpMyAdmin"] },
-        { "title": "CMS y herramientas", "technologies": ["WordPress", "Drupal", "Firebase", "Git", "Excel avanzado", "Herramientas de IA", "Metodologías ágiles"] },
+        { "title": "CMS y herramientas", "technologies": ["WordPress", "Drupal", "Firebase", "Git", "Excel avanzado", "Herramientas de IA", "Metodologías ágiles", "SEO"] },
         {
           "title": "Competencias personales",
           "details": [
