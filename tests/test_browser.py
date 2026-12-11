@@ -2,6 +2,7 @@ import functools
 import os
 import threading
 import unittest
+from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -163,7 +164,7 @@ class BrowserTest(unittest.TestCase):
                 formation = page.locator("#formacion")
                 expect(formation.get_by_role("heading", name="Formación", level=2)).to_have_count(1)
                 self.assertEqual(formation.get_by_role("heading", level=3).all_text_contents(),
-                                 ["Estudios", "Certificaciones", "Cursos"])
+                                 ["Estudios", "Certificaciones", "Cursos", "Reconocimientos"])
                 self.assertEqual(page.locator("#estudios").count(), 1)
                 expect(page.locator("#estudios").get_by_role("heading", level=4)).to_have_count(2)
                 self.assertLess(box("#titulo-formacion")["y"], box("#titulo-estudios")["y"])
@@ -172,6 +173,13 @@ class BrowserTest(unittest.TestCase):
                 main = box(".education-main")
                 courses = box("#cursos")
                 track = box("#cursos-selector")
+                award = box("#reconocimientos")
+                academic = box("#certificaciones")
+                self.assertGreaterEqual(award["y"], max(academic["y"] + academic["height"],
+                                                         courses["y"] + courses["height"]))
+                self.assertAlmostEqual(award["x"], main["x"], delta=1)
+                self.assertAlmostEqual(award["width"], box("#formacion > .container")["width"], delta=1)
+                expect(page.locator("#reconocimientos")).to_contain_text("Bronce en AragónSkills 2025")
                 course_one = box("#cursos-selector article:nth-child(1)")
                 course_two = box("#cursos-selector article:nth-child(2)")
                 if width >= 1024:
@@ -188,6 +196,11 @@ class BrowserTest(unittest.TestCase):
                     course_five = box("#cursos-selector article:nth-child(5)")
                     self.assertAlmostEqual(course_one["x"], course_two["x"], delta=1)
                     self.assertLess(course_one["y"], course_two["y"])
+                    self.assertLess(course_one["height"], 163)
+                    self.assertLess(course_two["height"], 163)
+                    self.assertAlmostEqual(course_one["height"], course_two["height"], delta=2)
+                    self.assertAlmostEqual(course_one["y"], box("#estudios .cards article:first-child")["y"], delta=3)
+                    self.assertAlmostEqual(track["y"] + track["height"], academic["y"] + academic["height"], delta=3)
                     self.assertAlmostEqual(course_three["x"], course_four["x"], delta=1)
                     self.assertAlmostEqual(course_one["y"], course_three["y"], delta=1)
                     self.assertAlmostEqual(course_two["y"], course_four["y"], delta=1)
@@ -216,6 +229,47 @@ class BrowserTest(unittest.TestCase):
             expect(page.locator("#cursos-selector")).not_to_have_class("carousel-track")
             expect(page.locator("#cursos").get_by_role("link", name="Ver certificado de Excel")).to_be_visible()
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width + 1)
+
+    def test_experience_totals_advance_without_a_rebuild_and_do_not_double_count(self):
+        for width in (360, 1320):
+            with self.subTest(width=width):
+                page = self.page(width, 900)
+                # The actual data has four IT entries (two are placements),
+                # an ongoing role and a single coaching trajectory.
+                page.clock.install(time=datetime(2025, 12, 11, 9, tzinfo=timezone.utc))  # 11 Dec 2025, Madrid morning.
+                page.reload(wait_until="networkidle")
+                it = page.locator('[data-sector="informatica"]')
+                coach = page.locator('[data-sector="baloncesto"]')
+                expect(it.locator(".experience-total")).to_have_text("10 meses")
+                expect(coach.locator(".experience-total")).to_have_text("3 años y 3 meses")
+                it.evaluate("el => el.dataset.periods += ' 2025-04:2025-06'")  # Overlap, not extra tenure.
+                page.evaluate("window.dispatchEvent(new Event('pageshow'))")
+                expect(it.locator(".experience-total")).to_have_text("10 meses")
+                page.clock.set_system_time(datetime(2026, 12, 11, 9, tzinfo=timezone.utc))  # 11 Dec 2026.
+                page.evaluate("window.dispatchEvent(new Event('pageshow'))")
+                expect(it.locator(".experience-total")).to_have_text("1 año y 6 meses")
+                expect(coach.locator(".experience-total")).to_have_text("4 años y 3 meses")
+                expect(it.locator("meter")).to_have_attribute("value", "18")
+                expect(coach.locator("meter")).to_have_attribute("value", "51")
+
+    def test_experience_skills_contact_and_removed_text(self):
+        for width, theme in ((360, "light"), (1292, "dark")):
+            with self.subTest(width=width, theme=theme):
+                page = self.page(width, 900, color_scheme=theme)
+                expect(page.locator("#experiencia article")).to_have_count(5)
+                expect(page.locator("#experiencia .experience-date").first).to_have_text("Junio 2026 – Actualidad")
+                expect(page.locator("#experiencia")).to_contain_text("Oficina Técnica de Gobierno del Dato")
+                expect(page.locator("#habilidades .tech-tags li").filter(has_text="Flutter")).to_be_visible()
+                expect(page.locator("#habilidades")).to_contain_text("Comunicación efectiva")
+                footer = page.locator("#contacto")
+                expect(footer.locator('a[href^="mailto:"]')).to_have_count(1)
+                expect(footer.locator('a[href^="tel:"]')).to_have_count(1)
+                expect(footer.get_by_role("link", name="LinkedIn")).to_be_visible()
+                expect(footer.get_by_role("link", name="GitHub")).to_be_visible()
+                expect(footer.get_by_role("link", name="Portfolio online")).to_have_count(0)
+                expect(page.locator("#formacion")).not_to_contain_text("Flexibilidad para desplazamientos")
+                expect(page.locator("#formacion")).not_to_contain_text("Prevención de Riesgos Laborales")
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width + 1)
 
     def test_desktop_and_without_javascript(self):
         page = self.page(1440, 900, java_script_enabled=False)

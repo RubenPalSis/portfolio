@@ -114,6 +114,19 @@ class BuildTest(unittest.TestCase):
             for obj in page.get("/Annots", [])
         ])
 
+    def test_experience_periods_share_dates_and_validate_ranges(self):
+        site, pdf = self.regenerate()
+        self.assertBoth(site, pdf, "Junio 2026 – Actualidad", "Desde septiembre de 2022")
+        html = (self.output / "index.html").read_text(encoding="utf-8")
+        self.assertIn('data-periods="2026-06: 2025-10:2026-01 2025-03:2025-06 2023-03:2023-06"', html)
+        self.assertIn('data-periods="2022-09:"', html)
+        self.assertNotIn("Tiempo acumulado por sector", " ".join(pdf_text(pdf)))
+        first = self.data["sections"][0]["items"][0]
+        for invalid in ({"start": "2026-13"}, {"start": "2026-06", "end": "2026-05"}):
+            first["work_period"] = invalid
+            with self.assertRaises(ValueError):
+                self.regenerate()
+
     def test_pdf_sidebar_uses_compact_projects_and_omits_award_links_and_skills(self):
         sections = {section["id"]: section for section in self.data["sections"]}
         site, pdf = self.regenerate()
