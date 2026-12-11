@@ -247,7 +247,6 @@ def render_web(data, root: Path) -> str:
             f'alt="{_text(portrait["alt"])}" width="360" height="360" fetchpriority="high"></figure>'
             if portrait else ""
         ),
-        location=f'<p class="kicker">{_text(location)}</p>' if location else "",
         professional_title=(
             f'<p class="professional-title">{_text(profile["title"])}</p>' if profile["title"] else ""
         ),
