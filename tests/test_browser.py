@@ -2,6 +2,7 @@ import functools
 import os
 import threading
 import unittest
+from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -235,7 +236,7 @@ class BrowserTest(unittest.TestCase):
                 page = self.page(width, 900)
                 # The actual data has four IT entries (two are placements),
                 # an ongoing role and a single coaching trajectory.
-                page.clock.install(time=1765443600000)  # 11 Dec 2025, Madrid morning.
+                page.clock.install(time=datetime(2025, 12, 11, 9, tzinfo=timezone.utc))  # 11 Dec 2025, Madrid morning.
                 page.reload(wait_until="networkidle")
                 it = page.locator('[data-sector="informatica"]')
                 coach = page.locator('[data-sector="baloncesto"]')
@@ -244,7 +245,7 @@ class BrowserTest(unittest.TestCase):
                 it.evaluate("el => el.dataset.periods += ' 2025-04:2025-06'")  # Overlap, not extra tenure.
                 page.evaluate("window.dispatchEvent(new Event('pageshow'))")
                 expect(it.locator(".experience-total")).to_have_text("10 meses")
-                page.clock.set_system_time(1796983200000)  # 11 Dec 2026.
+                page.clock.set_system_time(datetime(2026, 12, 11, 9, tzinfo=timezone.utc))  # 11 Dec 2026.
                 page.evaluate("window.dispatchEvent(new Event('pageshow'))")
                 expect(it.locator(".experience-total")).to_have_text("1 año y 6 meses")
                 expect(coach.locator(".experience-total")).to_have_text("4 años y 3 meses")
