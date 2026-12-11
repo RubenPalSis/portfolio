@@ -104,7 +104,7 @@ def _web_sections(sections):
             if teams:
                 items.append({
                     "title": "Entrenador de baloncesto", "date": section.get("coaching_since"),
-                    "description": "Equipos:", "details": teams,
+                    "description": "Equipos:", "details": teams, "coaching_period": section.get("coaching_period"),
                 })
             visible.append({**section, "items": items})
         elif section["id"] == "cursos":
@@ -118,6 +118,34 @@ def _web_sections(sections):
         else:
             visible.append(section)
     return visible
+
+
+def _experience_summary(items):
+    def sector(label, detail, name, periods):
+        if not periods:
+            return ""
+        ranges = " ".join(f'{r["start"]}:{r.get("end", "")}' for r in periods)
+        return (
+            f'<li class="experience-sector" data-sector="{name}" data-periods="{_text(ranges)}">'
+            f'<p class="experience-sector-label" id="sector-{name}">{label}</p>'
+            '<strong class="experience-total"></strong>'
+            f'<meter min="0" max="60" value="0" aria-labelledby="sector-{name}"></meter>'
+            f'<p class="experience-sector-detail">{detail}</p></li>'
+        )
+
+    rows = sector("Informática", "Empresas y prácticas", "informatica",
+                  [it["work_period"] for it in items if it.get("work_period")])
+    rows += sector("Baloncesto", "Trayectoria como entrenador", "baloncesto",
+                   [it["coaching_period"] for it in items if it.get("coaching_period")])
+    if not rows:
+        return ""
+    return (
+        '<aside class="experience-summary" id="experiencia-acumulada" hidden aria-labelledby="experiencia-resumen">'
+        '<h3 id="experiencia-resumen">Tiempo acumulado por sector</h3>'
+        f'<ul>{rows}</ul>'
+        '<p class="experience-note">Por meses, sin duplicar periodos solapados dentro de cada sector. '
+        '<span class="experience-scale"></span></p></aside>'
+    )
 
 
 def _section(section, children=(), reserved=()):
@@ -150,7 +178,8 @@ def _section(section, children=(), reserved=()):
     else:
         items = f'<div class="cards">{items}</div>' if items else ""
     header = f'<header class="section-heading"><{heading} id="titulo-{key}">{label}</{heading}></header>'
-    content = legacy_anchor + header + items
+    summary = _experience_summary(section["items"]) if key == "experiencia" else ""
+    content = legacy_anchor + header + summary + items
     if key == "formacion":
         # The award belongs to Formación on the website, but retains its own
         # ID and independent PDF rendering.

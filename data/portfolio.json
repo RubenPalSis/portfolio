@@ -17,7 +17,7 @@
     {
       "id": "experiencia",
       "title": "Experiencia",
-      "coaching_since": "Desde septiembre de 2022",
+      "coaching_period": { "start": "2022-09" },
       "coaching_teams": [
         { "label": "Old School Basket" },
         { "title": "Dominicos", "label": "Baloncesto Dominicos" },
@@ -28,7 +28,7 @@
           "title": "ZierzoWare",
           "cv_summary": "Desarrollo web y de aplicaciones con PHP y SQL. Creación de consultas personalizadas y estadísticas, gestión de MySQL con phpMyAdmin y mantenimiento de código con Git.",
           "subtitle": "Programador informático",
-          "date": "Junio 2026 – Actualidad",
+          "work_period": { "start": "2026-06" },
           "details": [
             "Desarrollo de aplicaciones en PHP y SQL y de interfaces web.",
             "Creación de estadísticas y consultas SQL personalizadas; gestión de bases de datos MySQL con phpMyAdmin.",
@@ -40,7 +40,7 @@
           "title": "EvelB",
           "cv_summary": "Colaboración con la Oficina Técnica de Gobierno del Dato del Ayuntamiento de Zaragoza. Desarrollo y mantenimiento de portales accesibles con WordPress y Drupal, y apoyo a aplicaciones iOS y Android.",
           "subtitle": "Desarrollador Full-Stack Junior",
-          "date": "Octubre 2025 – Enero 2026",
+          "work_period": { "start": "2025-10", "end": "2026-01" },
           "description": "Colaboración como personal externo con la Oficina Técnica de Gobierno del Dato del Ayuntamiento de Zaragoza.",
           "details": [
             "Desarrollo y publicación de portales en la sede electrónica del Ayuntamiento, junto con mantenimiento de sitios y contenidos en WordPress y Drupal.",
@@ -53,7 +53,7 @@
           "title": "Técnicas Radiofísicas S.L.U.",
           "cv_summary": "Desarrollo de aplicaciones internas con Java, consultas SQL y herramientas web con HTML, CSS, JavaScript y Node.js para gestionar productos, ventas y usuarios.",
           "subtitle": "Desarrollador de Aplicaciones · Prácticas",
-          "date": "Marzo 2025 – Junio 2025",
+          "work_period": { "start": "2025-03", "end": "2025-06" },
           "details": [
             "Desarrollo de aplicaciones internas en Java para la gestión de usuarios y procesos.",
             "Consultas SQL y administración de registros.",
@@ -64,7 +64,7 @@
           "title": "Asseco Spain",
           "cv_summary": "Diagnóstico y resolución de incidencias, gestión de dispositivos iOS con MDM y apoyo a la instalación y verificación de sistemas.",
           "subtitle": "Técnico de Soporte Informático · Prácticas",
-          "date": "Marzo 2023 – Junio 2023",
+          "work_period": { "start": "2023-03", "end": "2023-06" },
           "details": [
             "Control y seguimiento de reparaciones, diagnóstico y resolución de incidencias técnicas.",
             "Inscripción y administración de dispositivos iOS en sistemas MDM.",

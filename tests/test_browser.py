@@ -195,8 +195,11 @@ class BrowserTest(unittest.TestCase):
                     course_five = box("#cursos-selector article:nth-child(5)")
                     self.assertAlmostEqual(course_one["x"], course_two["x"], delta=1)
                     self.assertLess(course_one["y"], course_two["y"])
-                    self.assertLess(course_one["height"], 190)
-                    self.assertLess(course_two["height"], 190)
+                    self.assertLess(course_one["height"], 163)
+                    self.assertLess(course_two["height"], 163)
+                    self.assertAlmostEqual(course_one["height"], course_two["height"], delta=2)
+                    self.assertAlmostEqual(course_one["y"], box("#estudios .cards article:first-child")["y"], delta=3)
+                    self.assertAlmostEqual(track["y"] + track["height"], academic["y"] + academic["height"], delta=3)
                     self.assertAlmostEqual(course_three["x"], course_four["x"], delta=1)
                     self.assertAlmostEqual(course_one["y"], course_three["y"], delta=1)
                     self.assertAlmostEqual(course_two["y"], course_four["y"], delta=1)
@@ -225,6 +228,28 @@ class BrowserTest(unittest.TestCase):
             expect(page.locator("#cursos-selector")).not_to_have_class("carousel-track")
             expect(page.locator("#cursos").get_by_role("link", name="Ver certificado de Excel")).to_be_visible()
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width + 1)
+
+    def test_experience_totals_advance_without_a_rebuild_and_do_not_double_count(self):
+        for width in (360, 1320):
+            with self.subTest(width=width):
+                page = self.page(width, 900)
+                # The actual data has four IT entries (two are placements),
+                # an ongoing role and a single coaching trajectory.
+                page.clock.install(time=1765443600000)  # 11 Dec 2025, Madrid morning.
+                page.reload(wait_until="networkidle")
+                it = page.locator('[data-sector="informatica"]')
+                coach = page.locator('[data-sector="baloncesto"]')
+                expect(it.locator(".experience-total")).to_have_text("10 meses")
+                expect(coach.locator(".experience-total")).to_have_text("3 años y 3 meses")
+                it.evaluate("el => el.dataset.periods += ' 2025-04:2025-06'")  # Overlap, not extra tenure.
+                page.evaluate("window.dispatchEvent(new Event('pageshow'))")
+                expect(it.locator(".experience-total")).to_have_text("10 meses")
+                page.clock.set_system_time(1796983200000)  # 11 Dec 2026.
+                page.evaluate("window.dispatchEvent(new Event('pageshow'))")
+                expect(it.locator(".experience-total")).to_have_text("1 año y 6 meses")
+                expect(coach.locator(".experience-total")).to_have_text("4 años y 3 meses")
+                expect(it.locator("meter")).to_have_attribute("value", "18")
+                expect(coach.locator("meter")).to_have_attribute("value", "51")
 
     def test_experience_skills_contact_and_removed_text(self):
         for width, theme in ((360, "light"), (1292, "dark")):

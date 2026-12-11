@@ -185,6 +185,55 @@ a, button { -webkit-tap-highlight-color: transparent; }
     align-items: stretch;
   }
 }
+/* One scale makes the two timelines directly comparable. */
+.experience-summary {
+  max-width: 62rem;
+  margin: 0 auto 1rem;
+  padding: clamp(.85rem, 2.2vw, 1.25rem);
+  border: 1px solid var(--border);
+  border-radius: .9rem;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.experience-summary h3 { font-size: 1.15rem; }
+.experience-summary ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .55rem;
+  list-style: none;
+  padding: 0;
+  margin-top: .65rem;
+}
+.experience-sector {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: .22rem .45rem;
+  padding: .6rem .7rem;
+  border-radius: .55rem;
+  background: var(--canvas);
+  --sector-fill: var(--primary);
+}
+.experience-sector[data-sector="baloncesto"] { --sector-fill: var(--accent); }
+.experience-sector-label { font-weight: 720; font-size: .95rem; }
+.experience-total { color: var(--text); font-size: .88rem; font-variant-numeric: tabular-nums; }
+.experience-sector meter {
+  display: block;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: .58rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--border);
+}
+.experience-sector meter::-webkit-meter-bar { background: var(--border); border: 0; border-radius: 1rem; }
+.experience-sector meter::-webkit-meter-optimum-value { background: var(--sector-fill); border-radius: 1rem; }
+.experience-sector meter::-moz-meter-bar { background: var(--sector-fill); border-radius: 1rem; }
+.experience-sector-detail, .experience-note { font-size: .81rem; color: var(--secondary); }
+.experience-sector-detail { grid-column: 1 / -1; }
+.experience-note { margin-top: .48rem; line-height: 1.36; }
+
 /* Experience reads as one timeline instead of uneven columns. */
 #experiencia .cards {
   grid-template-columns: minmax(0, 1fr);
@@ -520,6 +569,27 @@ a, button { -webkit-tap-highlight-color: transparent; }
     gap: clamp(1rem, 2.5vw, 2rem);
     align-items: start;
   }
+  .education-layout:has(#cursos .carousel-track) { align-items: stretch; }
+  #formacion .education-layout #cursos:has(.carousel-track) > .subsection-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title controls" "cards cards";
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: .35rem;
+    height: 100%;
+  }
+  #formacion .education-layout #cursos:has(.carousel-track) .section-heading {
+    grid-area: title;
+    text-align: left;
+  }
+  #formacion .education-layout #cursos:has(.carousel-track) .section-heading::after { margin-left: 0; }
+  #formacion .education-layout #cursos .carousel-controls {
+    grid-area: controls;
+    justify-self: end;
+    align-self: start;
+    margin: 0;
+    gap: .35rem;
+  }
   .education-main :is(#estudios, #certificaciones) .cards,
   .education-layout > #cursos .cards:not(.carousel-track) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -529,11 +599,16 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .education-layout > #cursos .carousel-track {
     --carousel-columns: 2;
     --carousel-rows: 2;
-    grid-template-rows: repeat(var(--carousel-rows), auto);
+    grid-area: cards;
+    width: 100%;
+    max-width: none;
+    padding-top: 0;
+    padding-bottom: 0;
+    grid-template-rows: repeat(var(--carousel-rows), minmax(min-content, 9.5rem));
     grid-auto-columns: calc((100% - .6rem) / 2);
+    align-content: space-between;
     align-items: stretch;
   }
-
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -45,3 +45,7 @@ Puedes usar un Chromium existente con `PORTFOLIO_CHROMIUM=/ruta/a/chromium`. Las
 La PR genera una vista previa descargable en Actions (`portfolio-y-cv`) pero no publica. Al fusionar en `main`, el flujo **Portfolio y CV** valida el contenido, genera y comprueba la web y el PDF de ese mismo commit y despliega un solo artefacto. Si falla la generación o una prueba, no se despliega y GitHub Pages conserva la publicación anterior. Los cambios posteriores solo requieren editar el JSON y fusionar en `main`. El flujo también se puede lanzar manualmente sobre `main` desde Actions.
 
 Conservamos `/portfolio/123456/` como redirección al inicio, en lugar de mantener una segunda copia del contenido.
+
+### Tiempo acumulado en Experiencia
+
+En las entradas de Informática usa `"work_period": {"start": "AAAA-MM", "end": "AAAA-MM"}` en lugar de `date`. Incluye los puestos y prácticas que deben sumar; omite `end` si la etapa sigue activa. Para baloncesto, edita `coaching_period` en la sección Experiencia. Las mismas fechas generan los textos de trayectoria en la web y el PDF. Las barras solo aparecen en la web: su escala es compartida y se recalculan sin publicar de nuevo, sumando meses cerrados y sin duplicar solapamientos de un sector.

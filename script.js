@@ -179,3 +179,66 @@ initNavigation();
 initTheme();
 initGallery();
 document.querySelectorAll('[data-carousel-track]').forEach(initCarousel);
+
+function initExperienceSummary() {
+  const panel = document.querySelector('#experiencia-acumulada');
+  if (!panel) return;
+  const sectors = [...panel.querySelectorAll('[data-periods]')];
+  const calendar = new Intl.DateTimeFormat('es', {
+    year: 'numeric', month: 'numeric', timeZone: 'Europe/Madrid',
+  });
+
+  function ordinal(value) {
+    const [year, month] = value.split('-').map(Number);
+    return year * 12 + month - 1;
+  }
+
+  function totalMonths(ranges, now) {
+    // Intervals are exclusive at the end. Completed jobs include their last
+    // stated month; ongoing jobs accrue the current month only once it ends.
+    const intervals = ranges.split(' ').map((range) => {
+      const [from, to] = range.split(':');
+      return [ordinal(from), Math.min(now, to ? ordinal(to) + 1 : now)];
+    }).filter(([start, end]) => end > start).sort((a, b) => a[0] - b[0]);
+    let total = 0;
+    let coveredUntil = -Infinity;
+    for (const [start, end] of intervals) {
+      total += Math.max(0, end - Math.max(start, coveredUntil));
+      coveredUntil = Math.max(end, coveredUntil);
+    }
+    return total;
+  }
+
+  function label(months) {
+    const years = Math.floor(months / 12);
+    const rest = months % 12;
+    const parts = [];
+    if (years) parts.push(`${years} ${years === 1 ? 'año' : 'años'}`);
+    if (rest || !years) parts.push(`${rest} ${rest === 1 ? 'mes' : 'meses'}`);
+    return parts.join(' y ');
+  }
+
+  function refresh() {
+    const fields = Object.fromEntries(calendar.formatToParts(new Date()).map(({type, value}) => [type, value]));
+    const now = Number(fields.year) * 12 + Number(fields.month) - 1;
+    const totals = sectors.map((sector) => totalMonths(sector.dataset.periods, now));
+    const max = Math.max(60, Math.ceil(Math.max(...totals) / 60) * 60);
+    sectors.forEach((sector, i) => {
+      const meter = sector.querySelector('meter');
+      const duration = label(totals[i]);
+      meter.max = max;
+      meter.value = totals[i];
+      meter.setAttribute('aria-valuetext', duration);
+      sector.querySelector('.experience-total').textContent = duration;
+    });
+    panel.querySelector('.experience-scale').textContent = `Escala común: ${label(max)}.`;
+    panel.hidden = false;
+  }
+
+  refresh();
+  window.addEventListener('pageshow', refresh);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  window.setInterval(() => { if (!document.hidden) refresh(); }, 60000);
+}
+
+initExperienceSummary();

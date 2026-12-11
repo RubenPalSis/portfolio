@@ -66,6 +66,32 @@ def url(value, assets, root, *, local=False):
     return value
 
 
+MONTHS = ("enero", "febrero", "marzo", "abril", "mayo", "junio",
+          "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+
+
+def work_period(value):
+    object_fields(value, {"end"}, {"start"})
+    clean = {key: string(month, key) for key, month in value.items()}
+    for key, month in clean.items():
+        if not re.fullmatch(r"[1-9][0-9]{3}-(?:0[1-9]|1[0-2])", month):
+            raise ValueError(f"{key}: se esperaba una fecha AAAA-MM")
+    if "end" in clean and clean["end"] < clean["start"]:
+        raise ValueError("El fin de la experiencia es anterior al inicio")
+    return clean
+
+
+def period_label(period, *, coaching=False):
+    def month(value, separator=" "):
+        year, month_number = value.split("-")
+        return MONTHS[int(month_number) - 1] + separator + year
+
+    start, end = period["start"], period.get("end")
+    if coaching and not end:
+        return "Desde " + month(start, " de ")
+    return month(start).capitalize() + " – " + (month(end).capitalize() if end else "Actualidad")
+
+
 def load_content(path, root=ROOT):
     data = json.loads(path.read_text(encoding="utf-8"))
     object_fields(data, set(), {"profile", "sections"})
@@ -100,7 +126,7 @@ def load_content(path, root=ROOT):
     ids = set()
     sections = []
     for section in array(data["sections"], "sections"):
-        object_fields(section, {"parent", "coaching_teams", "coaching_since"}, {"id", "title", "items"})
+        object_fields(section, {"parent", "coaching_teams", "coaching_since", "coaching_period"}, {"id", "title", "items"})
         section_id = string(section["id"], "id")
         if not re.fullmatch(r"[a-z][a-z0-9-]*", section_id) or section_id in ids or section_id in {"inicio", "contacto", "sobre-mi", "certificaciones"}:
             raise ValueError(f"ID de sección inválido, reservado o duplicado: {section_id}")
@@ -108,13 +134,18 @@ def load_content(path, root=ROOT):
         title = string(section["title"], "title")
         items = []
         for item in array(section["items"], "items"):
-            object_fields(item, {"subtitle", "date", "description", "cv_summary", "cv_certification", "cv_featured", "project_type", "details", "technologies", "links", "images"}, {"title"})
+            object_fields(item, {"subtitle", "date", "description", "cv_summary", "cv_certification", "cv_featured", "project_type", "work_period", "details", "technologies", "links", "images"}, {"title"})
             clean = {"title": string(item["title"], "title")}
             for key in ("subtitle", "date", "description", "cv_summary"):
                 if key in item:
                     value = string(item[key], key, optional=True)
                     if value:
                         clean[key] = value
+            if "work_period" in item:
+                if section_id != "experiencia" or "date" in item:
+                    raise ValueError("work_period solo se admite en Experiencia y reemplaza date")
+                clean["work_period"] = work_period(item["work_period"])
+                clean["date"] = period_label(clean["work_period"])
             for flag in ("cv_certification", "cv_featured"):
                 if flag in item:
                     if section_id != "cursos" or not isinstance(item[flag], bool):
@@ -137,6 +168,11 @@ def load_content(path, root=ROOT):
             if "coaching_teams" not in section:
                 raise ValueError("coaching_since requiere coaching_teams")
             normalized["coaching_since"] = string(section["coaching_since"], "coaching_since")
+        if "coaching_period" in section:
+            if "coaching_teams" not in section or "coaching_since" in section:
+                raise ValueError("coaching_period requiere coaching_teams y reemplaza coaching_since")
+            normalized["coaching_period"] = work_period(section["coaching_period"])
+            normalized["coaching_since"] = period_label(normalized["coaching_period"], coaching=True)
         if "coaching_teams" in section:
             if section_id != "experiencia":
                 raise ValueError("coaching_teams solo se admite en Experiencia")
