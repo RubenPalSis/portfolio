@@ -240,6 +240,13 @@ class BrowserTest(unittest.TestCase):
                 page.reload(wait_until="networkidle")
                 it = page.locator('[data-sector="informatica"]')
                 coach = page.locator('[data-sector="baloncesto"]')
+                summary = page.locator("#experiencia-acumulada")
+                last_job = page.locator("#experiencia article").last
+                expect(summary).to_be_visible()
+                self.assertGreater(summary.bounding_box()["y"],
+                                   last_job.bounding_box()["y"] + last_job.bounding_box()["height"])
+                expect(summary).not_to_contain_text("Por meses")
+                expect(summary).not_to_contain_text("Escala común")
                 expect(it.locator(".experience-total")).to_have_text("10 meses")
                 expect(coach.locator(".experience-total")).to_have_text("3 años y 3 meses")
                 it.evaluate("el => el.dataset.periods += ' 2025-04:2025-06'")  # Overlap, not extra tenure.

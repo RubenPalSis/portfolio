@@ -142,9 +142,7 @@ def _experience_summary(items):
     return (
         '<aside class="experience-summary" id="experiencia-acumulada" hidden aria-labelledby="experiencia-resumen">'
         '<h3 id="experiencia-resumen">Tiempo acumulado por sector</h3>'
-        f'<ul>{rows}</ul>'
-        '<p class="experience-note">Por meses, sin duplicar periodos solapados dentro de cada sector. '
-        '<span class="experience-scale"></span></p></aside>'
+        f'<ul>{rows}</ul></aside>'
     )
 
 
@@ -179,7 +177,7 @@ def _section(section, children=(), reserved=()):
         items = f'<div class="cards">{items}</div>' if items else ""
     header = f'<header class="section-heading"><{heading} id="titulo-{key}">{label}</{heading}></header>'
     summary = _experience_summary(section["items"]) if key == "experiencia" else ""
-    content = legacy_anchor + header + summary + items
+    content = legacy_anchor + header + items + summary
     if key == "formacion":
         # The award belongs to Formación on the website, but retains its own
         # ID and independent PDF rendering.
