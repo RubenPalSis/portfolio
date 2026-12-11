@@ -97,8 +97,7 @@
         {
           "title": "Grado Medio en Sistemas Microinformáticos y Redes",
           "subtitle": "Salesianos Colegio Ntra. Sra. del Pilar · Zaragoza",
-          "date": "2021 – 2023",
-          "description": "Certificación de nivel básico en Prevención de Riesgos Laborales (2023)."
+          "date": "2021 – 2023"
         }
       ]
     },
@@ -208,8 +207,7 @@
         {
           "title": "Permiso de conducir B y vehículo propio",
           "cv_certification": true,
-          "subtitle": "Disponibilidad inmediata",
-          "description": "Flexibilidad para desplazamientos laborales, reuniones y trabajo presencial en Zaragoza y alrededores."
+          "subtitle": "Disponibilidad inmediata"
         },
         {
           "title": "Curso de Entrenador Nivel 1",
@@ -291,6 +289,7 @@
     },
     {
       "id": "reconocimientos",
+      "parent": "formacion",
       "title": "Reconocimientos",
       "items": [
         {
@@ -309,10 +308,10 @@
       "id": "habilidades",
       "title": "Habilidades",
       "items": [
-        { "title": "Lenguajes y web", "description": "Java, C#, PHP, SQL, Python, Dart, JavaScript, HTML, CSS, Node.js, PWA y SEO." },
-        { "title": "Aplicaciones móviles", "description": "Flutter, Android Studio, Android e iOS." },
-        { "title": "Bases de datos", "description": "MySQL, SQL Server, NoSQL, Firestore y phpMyAdmin." },
-        { "title": "CMS y herramientas", "description": "WordPress, Drupal, Firebase, Git, Excel avanzado, herramientas de IA y metodologías ágiles." },
+        { "title": "Lenguajes y web", "technologies": ["Java", "C#", "PHP", "SQL", "Python", "Dart", "JavaScript", "HTML", "CSS", "Node.js", "PWA", "SEO"] },
+        { "title": "Aplicaciones móviles", "technologies": ["Flutter", "Android Studio", "Android", "iOS"] },
+        { "title": "Bases de datos", "technologies": ["MySQL", "SQL Server", "NoSQL", "Firestore", "phpMyAdmin"] },
+        { "title": "CMS y herramientas", "technologies": ["WordPress", "Drupal", "Firebase", "Git", "Excel avanzado", "Herramientas de IA", "Metodologías ágiles"] },
         {
           "title": "Competencias personales",
           "details": [

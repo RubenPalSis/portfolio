@@ -163,7 +163,7 @@ class BrowserTest(unittest.TestCase):
                 formation = page.locator("#formacion")
                 expect(formation.get_by_role("heading", name="Formación", level=2)).to_have_count(1)
                 self.assertEqual(formation.get_by_role("heading", level=3).all_text_contents(),
-                                 ["Estudios", "Certificaciones", "Cursos"])
+                                 ["Estudios", "Certificaciones", "Cursos", "Reconocimientos"])
                 self.assertEqual(page.locator("#estudios").count(), 1)
                 expect(page.locator("#estudios").get_by_role("heading", level=4)).to_have_count(2)
                 self.assertLess(box("#titulo-formacion")["y"], box("#titulo-estudios")["y"])
@@ -172,6 +172,13 @@ class BrowserTest(unittest.TestCase):
                 main = box(".education-main")
                 courses = box("#cursos")
                 track = box("#cursos-selector")
+                award = box("#reconocimientos")
+                academic = box("#certificaciones")
+                self.assertGreaterEqual(award["y"], max(academic["y"] + academic["height"],
+                                                         courses["y"] + courses["height"]))
+                self.assertAlmostEqual(award["x"], main["x"], delta=1)
+                self.assertAlmostEqual(award["width"], box("#formacion > .container")["width"], delta=1)
+                expect(page.locator("#reconocimientos")).to_contain_text("Bronce en AragónSkills 2025")
                 course_one = box("#cursos-selector article:nth-child(1)")
                 course_two = box("#cursos-selector article:nth-child(2)")
                 if width >= 1024:
@@ -188,6 +195,8 @@ class BrowserTest(unittest.TestCase):
                     course_five = box("#cursos-selector article:nth-child(5)")
                     self.assertAlmostEqual(course_one["x"], course_two["x"], delta=1)
                     self.assertLess(course_one["y"], course_two["y"])
+                    self.assertLess(course_one["height"], 190)
+                    self.assertLess(course_two["height"], 190)
                     self.assertAlmostEqual(course_three["x"], course_four["x"], delta=1)
                     self.assertAlmostEqual(course_one["y"], course_three["y"], delta=1)
                     self.assertAlmostEqual(course_two["y"], course_four["y"], delta=1)
@@ -216,6 +225,25 @@ class BrowserTest(unittest.TestCase):
             expect(page.locator("#cursos-selector")).not_to_have_class("carousel-track")
             expect(page.locator("#cursos").get_by_role("link", name="Ver certificado de Excel")).to_be_visible()
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width + 1)
+
+    def test_experience_skills_contact_and_removed_text(self):
+        for width, theme in ((360, "light"), (1292, "dark")):
+            with self.subTest(width=width, theme=theme):
+                page = self.page(width, 900, color_scheme=theme)
+                expect(page.locator("#experiencia article")).to_have_count(5)
+                expect(page.locator("#experiencia .experience-date").first).to_have_text("Junio 2026 – Actualidad")
+                expect(page.locator("#experiencia")).to_contain_text("Oficina Técnica de Gobierno del Dato")
+                expect(page.locator("#habilidades .tech-tags li").filter(has_text="Flutter")).to_be_visible()
+                expect(page.locator("#habilidades")).to_contain_text("Comunicación efectiva")
+                footer = page.locator("#contacto")
+                expect(footer.locator('a[href^="mailto:"]')).to_have_count(1)
+                expect(footer.locator('a[href^="tel:"]')).to_have_count(1)
+                expect(footer.get_by_role("link", name="LinkedIn")).to_be_visible()
+                expect(footer.get_by_role("link", name="GitHub")).to_be_visible()
+                expect(footer.get_by_role("link", name="Portfolio online")).to_have_count(0)
+                expect(page.locator("#formacion")).not_to_contain_text("Flexibilidad para desplazamientos")
+                expect(page.locator("#formacion")).not_to_contain_text("Prevención de Riesgos Laborales")
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width + 1)
 
     def test_desktop_and_without_javascript(self):
         page = self.page(1440, 900, java_script_enabled=False)

@@ -185,36 +185,154 @@ a, button { -webkit-tap-highlight-color: transparent; }
     align-items: stretch;
   }
 }
-#experiencia .cards { max-width: 68rem; margin-inline: auto; gap: clamp(1rem, 3vw, 2rem); }
+/* Experience reads as one timeline instead of uneven columns. */
+#experiencia .cards {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 62rem;
+  margin-inline: auto;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
 #experiencia .portfolio-card {
-  border-left: .25rem solid var(--accent);
-  background: linear-gradient(180deg, var(--paper), var(--paper)) padding-box,
-              var(--gradient) border-box;
+  position: relative;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
-#formacion .portfolio-card,
-#cursos .portfolio-card {
-  border-top: .22rem solid var(--accent);
+#experiencia .portfolio-card + .portfolio-card { border-top: 1px solid var(--border); }
+#experiencia .card-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .55rem;
+  padding: .95rem 1rem .95rem 2rem;
+}
+#experiencia .card-header::before {
+  content: "";
+  position: absolute;
+  top: 1.3rem;
+  left: .85rem;
+  width: .48rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 .22rem var(--tint);
+}
+#experiencia .card-header h3 { font-size: clamp(1.05rem, 2vw, 1.27rem); text-wrap: initial; }
+#experiencia .item-subtitle { color: var(--secondary); font-size: .92em; }
+#experiencia .experience-date {
+  display: inline-block;
+  padding: .1rem .48rem;
+  border-radius: .35rem;
+  background: var(--tint);
+  font-size: .8rem;
+}
+#experiencia .experience-details { min-width: 0; }
+#experiencia .item-copy { margin-top: 0; line-height: 1.5; }
+#experiencia .item-details li + li { margin-top: .2rem; }
+#experiencia .item-links { margin-top: .55rem; }
+@media (min-width: 48rem) {
+  #experiencia .card-content {
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
+    gap: clamp(1rem, 3vw, 2rem);
+    padding: 1.15rem 1.4rem 1.15rem 2.45rem;
+  }
+  #experiencia .card-header::before { top: 1.55rem; left: 1.1rem; }
+}
+
+#formacion .section-heading { margin-bottom: clamp(.85rem, 2.1vw, 1.55rem); }
+#formacion .section-heading::after { margin-top: .5rem; }
+#formacion .subsection { margin-top: 1.45rem; }
+#formacion #estudios { margin-top: 0; }
+#formacion .cards { gap: .6rem; }
+#formacion .portfolio-card {
   text-align: center;
+  font-size: calc(1rem - 1px);
+  line-height: 1.38;
+  border-top: .17rem solid var(--accent);
 }
+#formacion .card-content { padding: clamp(.7rem, 1.5vw, .95rem); }
+#formacion .item-subtitle, #formacion .period { margin-top: .22rem; }
+#formacion .item-copy { margin-top: .44rem; }
+#formacion .period { font-size: calc(.875rem - 1px); }
+#formacion #estudios .card-header h4 { font-size: clamp(1.15rem, 2vw, calc(1.44rem - 1px)); }
 :is(#cursos, #certificaciones) .cards:not(.carousel-track) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   align-items: stretch;
 }
-:is(#cursos, #certificaciones) .card-header::before {
+#certificaciones .card-header::before {
   content: "✦" / "";
   display: grid;
   place-items: center;
-  font-size: 1.15rem;
   color: var(--primary);
   background: var(--tint);
   border-radius: 50%;
   aspect-ratio: 1;
-  width: 2.25rem;
-  margin: 0 auto .65rem;
+  width: 1.65rem;
+  margin: 0 auto .32rem;
 }
-:is(#cursos, #certificaciones) .card-header :is(h3, h4) { font-size: clamp(1rem, 1.8vw, 1.18rem); }
-#cursos .item-subtitle { font-size: .9rem; color: var(--secondary); }
-#cursos .item-links, #formacion .item-links { justify-content: center; }
+#certificaciones .card-header h4 { font-size: calc(1.15rem - 1px); }
+#cursos .card-header h4 {
+  font-size: calc(1rem - 1px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-wrap: initial;
+}
+#cursos .card-content { padding: .6rem .58rem; }
+#cursos .item-subtitle { font-size: calc(.9rem - 1px); color: var(--secondary); }
+#cursos .carousel-controls { margin: 0 0 .5rem; gap: .55rem; }
+#cursos .carousel-track { padding-bottom: .35rem; }
+#cursos .carousel-count { font-size: calc(1rem - 1px); }
+#formacion .item-links { justify-content: center; margin-top: .4rem; }
+#cursos .item-links a { font-size: calc(.85rem - 1px); padding: .25rem .4rem; }
+
+#formacion #reconocimientos .cards { grid-template-columns: minmax(0, 1fr); }
+#formacion #reconocimientos .portfolio-card {
+  text-align: left;
+  border-top-width: 1px;
+  border-inline-start: .2rem solid var(--accent);
+  background: linear-gradient(110deg, var(--tint), var(--paper) 63%);
+}
+#formacion #reconocimientos .card-header h4 { font-size: 1.2rem; }
+#formacion #reconocimientos .item-links { justify-content: flex-start; }
+@media (min-width: 48rem) {
+  #formacion #reconocimientos .card-content {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
+    gap: .25rem 1.25rem;
+  }
+  #reconocimientos .card-header { grid-row: span 2; }
+  #reconocimientos .item-copy, #reconocimientos .item-links { grid-column: 2; }
+}
+
+#habilidades .cards {
+  max-width: 62rem;
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+  align-items: stretch;
+}
+#habilidades .card-content { padding: .9rem 1rem; }
+#habilidades .card-header h3 { font-size: 1.08rem; text-wrap: initial; }
+#habilidades .tech-tags { margin-top: .62rem; gap: .35rem; }
+#habilidades .tech-tags li {
+  border-radius: .35rem;
+  padding: .17rem .47rem;
+  font-size: .84rem;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+}
+#habilidades .item-details { display: grid; gap: .35rem 1.55rem; }
+#habilidades .item-details li { margin: 0; padding-left: .1rem; }
+@media (min-width: 45rem) {
+  #habilidades .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #habilidades article:has(.item-details) { grid-column: 1 / -1; }
+  #habilidades .item-details { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
 .portfolio-card {
   min-width: 0;
@@ -295,10 +413,61 @@ a, button { -webkit-tap-highlight-color: transparent; }
   }
 }
 
-.footer { padding-block: 3.2rem 5.25rem; border-top: 1px solid var(--border); background: var(--paper); }
-.footer p { color: var(--secondary); margin-top: .5rem; }
-.contact-list { padding: 0; list-style: none; margin-top: .85rem; overflow-wrap: anywhere; }
-.contact-list a { text-underline-offset: .2em; }
+.footer {
+  padding-block: clamp(2.4rem, 5vw, 4rem) 4rem;
+  border-top: 1px solid var(--border);
+  background: var(--canvas);
+}
+.contact-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  max-width: 62rem;
+  margin-inline: auto;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: clamp(1rem, 3vw, 1.9rem);
+  background: linear-gradient(125deg, var(--tint), var(--paper) 70%);
+  box-shadow: var(--shadow);
+}
+.contact-location { color: var(--secondary); margin-top: .35rem; }
+.contact-options { min-width: 0; }
+.contact-methods, .contact-list { padding: 0; list-style: none; }
+.contact-methods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .55rem;
+}
+.contact-method {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: .35rem;
+  align-items: center;
+  padding: .55rem .7rem;
+  border: 1px solid var(--border);
+  border-radius: .6rem;
+  background: var(--paper);
+  color: var(--text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.contact-method strong { grid-column: 1; font-size: .94rem; font-weight: 680; }
+.contact-label { color: var(--secondary); font-size: .82rem; }
+.contact-arrow { grid-column: 2; grid-row: 1 / span 2; color: var(--primary); }
+.contact-method:hover { border-color: var(--primary); }
+.contact-list { margin-top: .65rem; }
+.contact-list a {
+  display: inline-block;
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 650;
+  min-height: 2.75rem;
+  padding: .5rem .3rem;
+}
+.contact-list a:hover { text-decoration: underline; text-underline-offset: .22em; }
+@media (min-width: 48rem) {
+  .contact-panel { grid-template-columns: minmax(9rem, 1fr) minmax(0, 2fr); align-items: start; }
+}
 
 .lightbox {
   width: min(95vw, 60rem);
@@ -342,7 +511,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .hero-image { width: min(70%, 17.5rem); margin-left: 0; }
   .hero-buttons { justify-content: center; }
   :is(#cursos, #certificaciones) .cards:not(.carousel-track) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-  #cursos .card-content { padding-inline: .75rem; }
 }
 
 @media (min-width: 64rem) {
@@ -357,24 +525,15 @@ a, button { -webkit-tap-highlight-color: transparent; }
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .education-main #estudios .cards { align-items: stretch; }
-  .education-layout > #cursos { margin-top: 0; min-width: 0; }
+  #formacion .education-layout > #cursos { margin-top: 0; min-width: 0; }
   .education-layout > #cursos .carousel-track {
     --carousel-columns: 2;
     --carousel-rows: 2;
     grid-template-rows: repeat(var(--carousel-rows), auto);
-    grid-auto-columns: calc((100% - .75rem) / 2);
+    grid-auto-columns: calc((100% - .6rem) / 2);
     align-items: stretch;
   }
-  .education-layout > #cursos .card-content { padding: .8rem .65rem; }
-  .education-layout > #cursos .card-header::before {
-    width: 1.65rem;
-    font-size: .9rem;
-    margin-bottom: .45rem;
-  }
-  .education-layout > #cursos .card-header h4 {
-    font-size: 1rem;
-    overflow-wrap: anywhere;
-  }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
