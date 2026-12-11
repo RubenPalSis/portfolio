@@ -231,7 +231,6 @@ function initExperienceSummary() {
       meter.setAttribute('aria-valuetext', duration);
       sector.querySelector('.experience-total').textContent = duration;
     });
-    panel.querySelector('.experience-scale').textContent = `Escala común: ${label(max)}.`;
     panel.hidden = false;
   }
 

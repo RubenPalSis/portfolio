@@ -188,7 +188,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 /* One scale makes the two timelines directly comparable. */
 .experience-summary {
   max-width: 62rem;
-  margin: 0 auto 1rem;
+  margin: 1rem auto 0;
   padding: clamp(.85rem, 2.2vw, 1.25rem);
   border: 1px solid var(--border);
   border-radius: .9rem;
@@ -230,9 +230,8 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .experience-sector meter::-webkit-meter-bar { background: var(--border); border: 0; border-radius: 1rem; }
 .experience-sector meter::-webkit-meter-optimum-value { background: var(--sector-fill); border-radius: 1rem; }
 .experience-sector meter::-moz-meter-bar { background: var(--sector-fill); border-radius: 1rem; }
-.experience-sector-detail, .experience-note { font-size: .81rem; color: var(--secondary); }
+.experience-sector-detail { font-size: .81rem; color: var(--secondary); }
 .experience-sector-detail { grid-column: 1 / -1; }
-.experience-note { margin-top: .48rem; line-height: 1.36; }
 
 /* Experience reads as one timeline instead of uneven columns. */
 #experiencia .cards {
