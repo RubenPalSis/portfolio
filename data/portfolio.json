@@ -18,6 +18,7 @@
       "id": "experiencia",
       "title": "Experiencia",
       "coaching_period": { "start": "2022-09" },
+      "coaching_summary": "Organización, gestión y dirección de equipos de baloncesto; liderazgo, comunicación y resolución de problemas.",
       "coaching_teams": [
         { "label": "Old School Basket" },
         { "title": "Dominicos", "label": "Baloncesto Dominicos" },
@@ -80,8 +81,7 @@
         {
           "title": "Dominicos",
           "subtitle": "Entrenador de baloncesto",
-          "date": "Septiembre 2023 – Actualidad",
-          "description": "Organización, gestión y dirección de equipos de baloncesto; liderazgo, comunicación y resolución de problemas."
+          "date": "Septiembre 2023 – Actualidad"
         }
       ]
     },

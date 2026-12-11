@@ -126,7 +126,7 @@ def load_content(path, root=ROOT):
     ids = set()
     sections = []
     for section in array(data["sections"], "sections"):
-        object_fields(section, {"parent", "coaching_teams", "coaching_since", "coaching_period"}, {"id", "title", "items"})
+        object_fields(section, {"parent", "coaching_teams", "coaching_since", "coaching_period", "coaching_summary"}, {"id", "title", "items"})
         section_id = string(section["id"], "id")
         if not re.fullmatch(r"[a-z][a-z0-9-]*", section_id) or section_id in ids or section_id in {"inicio", "contacto", "sobre-mi", "certificaciones"}:
             raise ValueError(f"ID de sección inválido, reservado o duplicado: {section_id}")
@@ -168,6 +168,10 @@ def load_content(path, root=ROOT):
             if "coaching_teams" not in section:
                 raise ValueError("coaching_since requiere coaching_teams")
             normalized["coaching_since"] = string(section["coaching_since"], "coaching_since")
+        if "coaching_summary" in section:
+            if "coaching_teams" not in section:
+                raise ValueError("coaching_summary requiere coaching_teams")
+            normalized["coaching_summary"] = string(section["coaching_summary"], "coaching_summary")
         if "coaching_period" in section:
             if "coaching_teams" not in section or "coaching_since" in section:
                 raise ValueError("coaching_period requiere coaching_teams y reemplaza coaching_since")

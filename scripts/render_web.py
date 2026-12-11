@@ -55,6 +55,7 @@ def _item(item, heading="h3", *, section_id=""):
     date = item.get("date")
     description = _paragraphs(item.get("description", ""))
     details = "".join(f"<li>{_text(detail)}</li>" for detail in item.get("details", []) if detail)
+    closing = _paragraphs(item.get("after_details", ""), "item-closing")
     technologies = "".join(
         f"<li>{_text(tech)}</li>" for tech in item.get("technologies", []) if tech
     )
@@ -62,8 +63,8 @@ def _item(item, heading="h3", *, section_id=""):
     body = (
         f'<div class="item-copy">{description}'
         + (f'<ul class="item-details">{details}</ul>' if details else "")
-        + "</div>"
-        if description or details else ""
+        + closing + "</div>"
+        if description or details or closing else ""
     )
     date_class = "period" if section_id != "experiencia" else "period experience-date"
     extra = (
@@ -95,16 +96,15 @@ def _web_sections(sections):
                 source = team.get("title")
                 if source and source not in by_title:
                     continue
-                entry = by_title.get(source, {})
                 if source:
                     grouped.add(source)
-                details = " · ".join(filter(None, (entry.get("date"), entry.get("description"))))
-                teams.append(f'{team["label"]}: {details}' if details else team["label"])
+                teams.append(team["label"])
             items = [item for item in section["items"] if item["title"] not in grouped]
             if teams:
                 items.append({
                     "title": "Entrenador de baloncesto", "date": section.get("coaching_since"),
-                    "description": "Equipos:", "details": teams, "coaching_period": section.get("coaching_period"),
+                    "details": teams, "coaching_period": section.get("coaching_period"),
+                    "after_details": section.get("coaching_summary", ""),
                 })
             visible.append({**section, "items": items})
         elif section["id"] == "cursos":
